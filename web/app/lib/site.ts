@@ -1,3 +1,98 @@
+export type BillingTier = "monthly" | "quarterly" | "yearly";
+export type Currency = "INR" | "USD";
+
+export interface PlanOption {
+  tier: BillingTier;
+  label: string;
+  period: string;
+  price: number;
+  display: string;
+  perMonth: string;
+  badge?: string;
+  days: number;
+}
+
+export const PRICING: Record<Currency, Record<BillingTier, PlanOption>> = {
+  INR: {
+    monthly: {
+      tier: "monthly",
+      label: "Monthly",
+      period: "/month",
+      price: 79,
+      display: "₹79",
+      perMonth: "₹79/mo",
+      days: 31,
+    },
+    quarterly: {
+      tier: "quarterly",
+      label: "3 Months",
+      period: "/3 months",
+      price: 200,
+      display: "₹200",
+      perMonth: "₹67/mo",
+      badge: "90-day course · Save 16%",
+      days: 92,
+    },
+    yearly: {
+      tier: "yearly",
+      label: "Yearly",
+      period: "/year",
+      price: 600,
+      display: "₹600",
+      perMonth: "₹50/mo",
+      badge: "Best value · Save 37%",
+      days: 366,
+    },
+  },
+  // Priced ~50% below US voice-coaching competitors ($10–13/mo, $70–130/yr)
+  USD: {
+    monthly: {
+      tier: "monthly",
+      label: "Monthly",
+      period: "/month",
+      price: 4.99,
+      display: "$4.99",
+      perMonth: "$4.99/mo",
+      days: 31,
+    },
+    quarterly: {
+      tier: "quarterly",
+      label: "3 Months",
+      period: "/3 months",
+      price: 11.99,
+      display: "$11.99",
+      perMonth: "$4.00/mo",
+      badge: "90-day course · Save 20%",
+      days: 92,
+    },
+    yearly: {
+      tier: "yearly",
+      label: "Yearly",
+      period: "/year",
+      price: 34.99,
+      display: "$34.99",
+      perMonth: "$2.92/mo",
+      badge: "Best value · Save 42%",
+      days: 366,
+    },
+  },
+};
+
+/** Detects INR for Indian timezone/locale, USD for US & international visitors. */
+export function detectCurrency(): Currency {
+  if (typeof window === "undefined") return "INR";
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    const lang = (navigator.language || "").toLowerCase();
+    if (tz.includes("Kolkata") || tz.includes("Calcutta") || lang.endsWith("-in") || lang.startsWith("hi")) {
+      return "INR";
+    }
+    return "USD";
+  } catch {
+    return "INR";
+  }
+}
+
 export const SITE = {
   name: "Speech & Voice Studio", // placeholder brand — change here once finalised
   shortName: "Voice Studio",

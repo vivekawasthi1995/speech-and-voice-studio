@@ -179,6 +179,22 @@ export const PHASE_LABELS: Record<string, string> = {
   "7_cooldown": "Cool-down",
 };
 
+export const COURSE_WEEKS = 13;
+
+/** Which weekdays (0=Sun..6=Sat) are planned practice days for a given days/week commitment. */
+export function plannedWeekdays(daysPerWeek: number): number[] {
+  const map: Record<number, number[]> = {
+    1: [6],
+    2: [2, 5],
+    3: [1, 3, 5],
+    4: [1, 2, 4, 5],
+    5: [1, 2, 3, 4, 5],
+    6: [1, 2, 3, 4, 5, 6],
+    7: [0, 1, 2, 3, 4, 5, 6],
+  };
+  return map[Math.min(7, Math.max(1, daysPerWeek))];
+}
+
 export const BUDGETS = [5, 10, 15, 20, 25, 30, 40, 50, 60] as const;
 
 /** Free personalised program limits: 5–10 min/day for the first 2 weeks. */

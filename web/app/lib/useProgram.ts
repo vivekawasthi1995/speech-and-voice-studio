@@ -1,46 +1,97 @@
-import { useMemo } from "react";
-import { FREE_MAX_BUDGET_MIN } from "./catalog";
+import { useEffect, useMemo, useState } from "react";
+import { COURSE_WEEKS, FREE_MAX_BUDGET_MIN, FREE_PROGRAM_WEEKS } from "./catalog";
+import { fetchWeekPlan, getCachedWeekPlan, weekCacheKey } from "./content-api";
 import { addDays, daysBetween, timeOfDayLabel, ymd } from "./dates";
-import { buildWeekPlan, COURSE_WEEKS } from "./engine";
 import { isPro, useStore } from "./store";
-import type { SessionLog } from "./types";
+import type { Routine, SessionLog } from "./types";
 
 export function useProgram() {
   const profile = useStore((s) => s.profile);
   const sessions = useStore((s) => s.sessions);
   const entitlement = useStore((s) => s.entitlement);
+  const quietMode = useStore((s) => !!s.prefs.quietMode);
   const pro = isPro(entitlement);
 
-  return useMemo(() => {
+  const effectiveProfile = useMemo(() => {
     if (!profile) return null;
-    const effectiveProfile = pro
-      ? profile
-      : { ...profile, minutesPerDay: Math.min(profile.minutesPerDay, FREE_MAX_BUDGET_MIN) };
-    const programSessions = sessions.filter((s) => s.kind === "program" && s.completed);
-    const plan = buildWeekPlan(effectiveProfile, programSessions.length);
-    const weekEnd = addDays(profile.weekStartDate, 7);
+    return pro ? profile : { ...profile, minutesPerDay: Math.min(profile.minutesPerDay, FREE_MAX_BUDGET_MIN) };
+  }, [profile, pro]);
+
+  const programSessions = useMemo(() => sessions.filter((s) => s.kind === "program" && s.completed), [sessions]);
+  const locked = !!effectiveProfile && !pro && effectiveProfile.programWeek > FREE_PROGRAM_WEEKS;
+
+  const startSessionIndex = useMemo(() => {
+    if (!effectiveProfile) return 0;
+    const slots = Math.min(7, Math.max(1, effectiveProfile.daysPerWeek));
+    return effectiveProfile.programWeek > COURSE_WEEKS
+      ? programSessions.length
+      : (effectiveProfile.programWeek - 1) * slots;
+  }, [effectiveProfile, programSessions.length]);
+
+  const cacheKey = effectiveProfile ? weekCacheKey(effectiveProfile, startSessionIndex, quietMode, pro) : "";
+  const [plan, setPlan] = useState<Routine[]>(() =>
+    effectiveProfile && !locked ? getCachedWeekPlan(effectiveProfile, startSessionIndex, quietMode, pro) ?? [] : [],
+  );
+  const [loading, setLoading] = useState<boolean>(() =>
+    Boolean(effectiveProfile && !locked && !getCachedWeekPlan(effectiveProfile, startSessionIndex, quietMode, pro)),
+  );
+
+  useEffect(() => {
+    if (!effectiveProfile || locked) {
+      setPlan([]);
+      setLoading(false);
+      return;
+    }
+    const cached = getCachedWeekPlan(effectiveProfile, startSessionIndex, quietMode, pro);
+    if (cached) {
+      setPlan(cached);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    fetchWeekPlan(effectiveProfile, startSessionIndex, quietMode, pro)
+      .then((routines) => {
+        if (!cancelled) {
+          setPlan(routines);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cacheKey, locked]);
+
+  return useMemo(() => {
+    if (!effectiveProfile) return null;
+    const weekEnd = addDays(effectiveProfile.weekStartDate, 7);
     const doneThisWeek = programSessions.filter((s) => {
       const d = ymd(s.startedAt);
-      return d >= profile.weekStartDate && d < weekEnd;
+      return d >= effectiveProfile.weekStartDate && d < weekEnd;
     });
     const doneRefs = new Set(doneThisWeek.map((s) => s.refId));
     const nextIndex = plan.findIndex((r) => !doneRefs.has(r.refId));
     const today = ymd();
     const todayDone = doneThisWeek.some((s) => ymd(s.startedAt) === today);
-    const dayOfWeek = Math.min(7, Math.max(1, daysBetween(profile.weekStartDate, today) + 1));
+    const dayOfWeek = Math.min(7, Math.max(1, daysBetween(effectiveProfile.weekStartDate, today) + 1));
     return {
       profile: effectiveProfile,
       plan,
+      loading,
       doneRefs,
       doneThisWeek,
       nextIndex: nextIndex === -1 ? null : nextIndex,
       todayDone,
       weekEnd,
       dayOfWeek,
-      inMaintenance: profile.programWeek > COURSE_WEEKS,
+      inMaintenance: effectiveProfile.programWeek > COURSE_WEEKS,
       totalProgramSessions: programSessions.length,
     };
-  }, [profile, sessions, pro]);
+  }, [effectiveProfile, plan, loading, programSessions]);
 }
 
 export function computeStats(sessions: SessionLog[]) {

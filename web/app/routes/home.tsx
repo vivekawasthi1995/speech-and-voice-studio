@@ -74,7 +74,8 @@ export default function Home() {
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link to="/start" className="btn-primary px-6 text-base">Build my routine — free</Link>
-          <Link to="/practice?type=quick&min=5" className="btn-ghost px-6 text-base">▶ Try a 5-min warm-up</Link>
+          <Link to="/tools/voice-pitch" className="btn-ghost px-6 text-base">🎙️ Test my Voice Pitch (Hz)</Link>
+          <Link to="/practice?type=quick&min=5" className="btn-quiet px-4 text-sm">▶ 5-min warm-up</Link>
         </div>
         <p className="mt-3 text-xs text-ink-400">No sign-up needed · Works on any phone · Add to home screen</p>
       </section>
@@ -91,6 +92,33 @@ export default function Home() {
             <p className="mt-1 text-sm text-ink-300">{d}</p>
           </div>
         ))}
+      </section>
+
+      <section className="mx-auto mt-16 max-w-5xl px-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span className="chip border-teal-glow/40 text-teal-glow">100% Free · Export Shareable PNG Cards</span>
+            <h2 className="mt-2 text-2xl font-bold">Instant Voice Tools (Runs Locally in Browser)</h2>
+          </div>
+          <Link to="/tools" className="text-sm font-semibold text-saffron-300 hover:underline">All voice tools →</Link>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <Link to="/tools/voice-pitch" className="card transition hover:border-saffron-500/50">
+            <div className="text-xs font-bold uppercase text-saffron-300">Pitch &amp; Kharaj</div>
+            <h3 className="mt-1 font-bold">Voice Pitch Analyzer (Hz)</h3>
+            <p className="mt-1 text-xs text-ink-300">Find your speaking Hz, deepest bass note &amp; export a PNG Voice Card.</p>
+          </Link>
+          <Link to="/tools/volume-meter" className="card transition hover:border-teal-glow/50">
+            <div className="text-xs font-bold uppercase text-teal-glow">Projection &amp; dB</div>
+            <h3 className="mt-1 font-bold">Stage Volume Meter</h3>
+            <p className="mt-1 text-xs text-ink-300">Measure loudness &amp; check if your voice fades at the end of sentences.</p>
+          </Link>
+          <Link to="/tools/breath-pace" className="card transition hover:border-lotus-400/50">
+            <div className="text-xs font-bold uppercase text-lotus-400">Stamina &amp; WPM</div>
+            <h3 className="mt-1 font-bold">Breath Hold &amp; Pace Test</h3>
+            <p className="mt-1 text-xs text-ink-300">Auto-timing Aakar sustain stopwatch + 30s Hindi/English WPM test.</p>
+          </Link>
+        </div>
       </section>
 
       <section className="mx-auto mt-16 max-w-5xl px-4">

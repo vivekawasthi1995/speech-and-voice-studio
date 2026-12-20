@@ -14,16 +14,34 @@ function json(body: unknown, status = 200) {
   });
 }
 
+type Tier = "monthly" | "quarterly" | "yearly";
+type Currency = "INR" | "USD";
+
+function resolvePlanId(currency: Currency, tier: Tier): string | undefined {
+  const key = `RAZORPAY_PLAN_${currency}_${tier.toUpperCase()}`;
+  return Deno.env.get(key) || (currency === "INR" && tier === "monthly" ? Deno.env.get("RAZORPAY_PLAN_ID") : undefined);
+}
+
+const TOTAL_COUNTS: Record<Tier, number> = {
+  monthly: 120,
+  quarterly: 40,
+  yearly: 10,
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+  const body = (await req.json().catch(() => ({}))) as { tier?: string; currency?: string };
+  const tier: Tier = body.tier === "quarterly" || body.tier === "yearly" ? body.tier : "monthly";
+  const currency: Currency = body.currency === "USD" ? "USD" : "INR";
+
   const keyId = Deno.env.get("RAZORPAY_KEY_ID");
   const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-  const planId = Deno.env.get("RAZORPAY_PLAN_ID");
+  const planId = resolvePlanId(currency, tier);
   if (!keyId || !keySecret || !planId) {
     return json(
-      { error: "Razorpay secrets (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_PLAN_ID) not configured yet." },
+      { error: `Razorpay secrets (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_PLAN_${currency}_${tier.toUpperCase()}) not configured yet.` },
       503,
     );
   }
@@ -46,10 +64,10 @@ Deno.serve(async (req: Request) => {
     },
     body: JSON.stringify({
       plan_id: planId,
-      total_count: 120,
+      total_count: TOTAL_COUNTS[tier],
       quantity: 1,
       customer_notify: 1,
-      notes: { user_id: user.id },
+      notes: { user_id: user.id, tier, currency },
     }),
   });
 
@@ -64,6 +82,8 @@ Deno.serve(async (req: Request) => {
       user_id: user.id,
       razorpay_subscription_id: sub.id,
       razorpay_plan_id: planId,
+      currency,
+      billing_interval: tier,
       status: sub.status ?? "created",
       raw: sub,
       updated_at: new Date().toISOString(),
@@ -71,5 +91,5 @@ Deno.serve(async (req: Request) => {
     { onConflict: "razorpay_subscription_id" },
   );
 
-  return json({ subscription_id: sub.id, key_id: keyId });
+  return json({ subscription_id: sub.id, key_id: keyId, tier, currency });
 });

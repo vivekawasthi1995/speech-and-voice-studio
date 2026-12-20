@@ -127,6 +127,9 @@ export interface RoutineBlock {
   pacer?: PacerStep[] | null;
   note?: string;
   vocabIds?: string[];
+  /** Optional backend-hydrated drill & passage details (keeps full 71-exercise bank off the client bundle). */
+  exercise?: Exercise | null;
+  passage?: Passage | null;
 }
 
 export interface Routine {

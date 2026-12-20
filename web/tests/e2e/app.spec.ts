@@ -161,17 +161,20 @@ test.describe("Speech & Voice Studio — End-to-End", () => {
     await page.goto("/exercises", { waitUntil: "networkidle" });
     await expect(page.getByText(/exclusive to Pro members/i)).toBeVisible();
 
-    // 4. Upgrade via Mock Razorpay ₹79/mo Checkout -> unlocks 71-exercise bank & unlimited routines
-    await page.getByRole("button", { name: /Go Pro · ₹79\/month/i }).click();
+    // 4. Upgrade via Mock Razorpay 3-Month INR Checkout -> unlocks backend-served 71-exercise bank & unlimited routines
+    await page.getByRole("button", { name: /INR/i }).click();
+    await page.getByRole("button", { name: /Go Pro · ₹200\/3 months/i }).click();
     await expect(page.getByRole("dialog", { name: /Mock Razorpay Checkout/i })).toBeVisible();
-    await page.getByRole("button", { name: /Pay ₹79 \(Simulate Success\)/i }).click();
+    await page.getByRole("button", { name: /Pay ₹200 \(Simulate Success\)/i }).click();
 
-    // Now /exercises is immediately unlocked!
+    // Now /exercises is immediately unlocked via backend API!
     await expect(page.getByText("Showing 71 of 71 exercises")).toBeVisible();
     await page.getByPlaceholder(/Search exercise/i).fill("Nadi Shodhana");
     await page.getByRole("link", { name: /PRN-01/i }).click();
     await expect(page).toHaveURL(/\/exercises\/prn-01/i);
     await expect(page.getByText("नाड़ी शोधन").first()).toBeVisible();
+    await expect(page.getByRole("img", { name: /Nadi Shodhana/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Play audio guide/i })).toBeVisible();
 
     // Pro user can create a 2nd custom routine & browse 71-exercise picker
     await page.goto("/routines/new");
@@ -237,6 +240,93 @@ test.describe("Speech & Voice Studio — End-to-End", () => {
     await page.getByRole("link", { name: /Open My bank/i }).click();
     await expect(page).toHaveURL(/\/vocab$/);
     await expect(page.getByText(/Flagged in Voice Check/i)).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Multi-tier INR/USD pricing, backend 403 security gate, viral voice tools PNG export & bilingual guides work cleanly", async ({
+    page,
+    request,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+
+    // 1. Backend API strictly rejects non-Pro catalog requests with HTTP 403
+    const unauthCatalog = await request.post("/api/content/catalog", { data: { action: "catalog" } });
+    expect(unauthCatalog.status()).toBe(403);
+
+    // 2. Synthesized MP3 audio demos are publicly servable
+    const mp3Res = await request.get("/audio/pitch-glide-hills.mp3");
+    expect(mp3Res.status()).toBe(200);
+
+    // 3. Multi-tier India (INR) & US (USD) pricing switch
+    await page.goto("/pricing", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /India \(INR\)/i }).click();
+    await expect(page.getByText("₹79").first()).toBeVisible();
+    await expect(page.getByText("₹200").first()).toBeVisible();
+    await expect(page.getByText("₹600").first()).toBeVisible();
+
+    await page.getByRole("button", { name: /US & Global \(USD\)/i }).click();
+    await expect(page.getByText("$4.99").first()).toBeVisible();
+    await expect(page.getByText("$11.99").first()).toBeVisible();
+    await expect(page.getByText("$34.99").first()).toBeVisible();
+
+    // 4. Viral Free Voice Tools + PNG Shareable Card export (118 Hz warm baritone WAV)
+    const sr = 16000;
+    const n = Math.floor(sr * 1.4);
+    const wav = Buffer.alloc(44 + n * 2);
+    wav.write("RIFF", 0);
+    wav.writeUInt32LE(36 + n * 2, 4);
+    wav.write("WAVEfmt ", 8);
+    wav.writeUInt32LE(16, 16);
+    wav.writeUInt16LE(1, 20);
+    wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(sr, 24);
+    wav.writeUInt32LE(sr * 2, 28);
+    wav.writeUInt16LE(2, 32);
+    wav.writeUInt16LE(16, 34);
+    wav.write("data", 36);
+    wav.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) {
+      wav.writeInt16LE(Math.round(0.45 * Math.sin(2 * Math.PI * 118 * (i / sr)) * 32767), 44 + i * 2);
+    }
+
+    await page.goto("/tools", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: /Test your voice in 30 seconds/i })).toBeVisible();
+    await page.getByRole("link", { name: /Voice Pitch & Deepest Tone Analyzer/i }).click();
+    await expect(page).toHaveURL(/\/tools\/voice-pitch/);
+
+    await page.getByTestId("pitch-upload-input").setInputFiles({ name: "baritone.wav", mimeType: "audio/wav", buffer: wav });
+    await expect(page.getByTestId("pitch-hz-readout")).toContainText(/11[6-9]|12[0-1]/);
+    await expect(page.getByText(/Warm Baritone/i).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /Generate Shareable PNG Voice Card/i }).click();
+    const previewSrc = await page.getByTestId("share-card-preview").getAttribute("src");
+    expect(previewSrc).toMatch(/^data:image\/png;base64,/);
+
+    // Volume meter & Breath/Pace pages
+    await page.goto("/tools/volume-meter", { waitUntil: "networkidle" });
+    await page.getByTestId("volume-upload-input").setInputFiles({ name: "vol.wav", mimeType: "audio/wav", buffer: wav });
+    await expect(page.getByTestId("volume-db-readout")).toContainText(/dB/);
+
+    await page.goto("/tools/breath-pace", { waitUntil: "networkidle" });
+    await page.getByTestId("breath-upload-input").setInputFiles({ name: "aakar.wav", mimeType: "audio/wav", buffer: wav });
+    await expect(page.getByTestId("breath-sec-readout")).toContainText(/1\.[2-5]s/);
+
+    // 5. Bilingual SEO Guides Hub + Article
+    await page.goto("/guides", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: /Voice & Speech Training Guides/i })).toBeVisible();
+    await page.getByRole("link", { name: /How to Build a Deeper, Resonant Voice Naturally/i }).click();
+    await expect(page).toHaveURL(/\/guides\/deep-voice-naturally/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Deeper, Resonant Voice/i);
+
+    // 6. Quiet Mode & Calendar Reminder in Account + Before/After Voice Journal in Progress
+    await page.goto("/account", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Quiet \/ Shared-Room Mode/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Add to Calendar/i })).toBeVisible();
+
+    await page.goto("/progress", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Before & After Voice Journal/i).first()).toBeVisible();
 
     expect(errors).toEqual([]);
   });

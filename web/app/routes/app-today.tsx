@@ -6,6 +6,7 @@ import { IconCheck, IconFlame, IconPlay } from "~/components/icons";
 import { Section } from "~/components/ui";
 import { CheckpointCard, dueCheckpoint } from "~/components/Checkpoint";
 import { FREE_PROGRAM_WEEKS, PHASE_LABELS } from "~/lib/catalog";
+import { downloadDailyReminderIcs } from "~/lib/calendar";
 import { QuickRoutines } from "~/components/QuickRoutines";
 import { fmtMinutes } from "~/lib/dates";
 import { useStore } from "~/lib/store";
@@ -20,6 +21,8 @@ export default function Today() {
   const sessions = useStore((s) => s.sessions);
   const routines = useStore((s) => s.customRoutines);
   const checkpoints = useStore((s) => s.checkpoints);
+  const prefs = useStore((s) => s.prefs);
+  const setPrefs = useStore((s) => s.setPrefs);
   const { pro, signedIn } = useAccess();
   const stats = computeStats(sessions);
   const hour = new Date().getHours();
@@ -65,6 +68,29 @@ export default function Today() {
 
       {checkpointWeek && <CheckpointCard week={checkpointWeek} />}
 
+      {/* Quiet Mode & Daily Reminder bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink-800 bg-ink-900/70 px-3 py-2 text-xs">
+        <button
+          type="button"
+          aria-pressed={!!prefs.quietMode}
+          onClick={() => setPrefs({ quietMode: !prefs.quietMode })}
+          className={`rounded-full border px-3 py-1 font-semibold transition ${
+            prefs.quietMode
+              ? "border-teal-glow bg-teal-glow/15 text-teal-glow"
+              : "border-ink-700 text-ink-300 hover:border-ink-500"
+          }`}
+        >
+          {prefs.quietMode ? "🤫 Quiet room mode: ON" : "🤫 Quiet room mode: OFF"}
+        </button>
+        <button
+          type="button"
+          onClick={() => downloadDailyReminderIcs(prefs.reminderTime || "07:30", profile.minutesPerDay)}
+          className="text-saffron-300 hover:underline"
+        >
+          📅 Daily reminder (.ics)
+        </button>
+      </div>
+
       {/* Week strip */}
       <div className="card">
         <div className="mb-3 flex items-center justify-between text-sm">
@@ -93,6 +119,12 @@ export default function Today() {
 
       {locked ? (
         <UpgradeCard reason={`You've finished your ${FREE_PROGRAM_WEEKS} free weeks! Week ${profile.programWeek} has new, harder drills waiting.`} />
+      ) : program.loading && plan.length === 0 ? (
+        <div className="card animate-pulse space-y-3">
+          <div className="h-4 w-32 rounded bg-ink-800" />
+          <div className="h-6 w-48 rounded bg-ink-800" />
+          <div className="h-24 rounded-xl bg-ink-800/70" />
+        </div>
       ) : next ? (
         <div className="card border-saffron-500/40">
           <div className="flex items-center justify-between">

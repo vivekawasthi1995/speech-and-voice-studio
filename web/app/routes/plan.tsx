@@ -227,9 +227,14 @@ export default function Plan() {
       )}
 
       {/* This Week's Schedule */}
-      <Section title={`Week ${profile.programWeek} schedule (${plan.length} sessions · ${profile.minutesPerDay}m/day)`}>
+      <Section title={`Week ${profile.programWeek} schedule (${plan.length || profile.daysPerWeek} sessions · ${profile.minutesPerDay}m/day)`}>
         {locked ? (
           <UpgradeCard reason={`You've completed your ${FREE_PROGRAM_WEEKS} free weeks! Go Pro to continue Weeks 3–13 (90-day course) with 15–60 min routines.`} />
+        ) : program.loading && plan.length === 0 ? (
+          <div className="card animate-pulse space-y-3">
+            <div className="h-5 w-40 rounded bg-ink-800" />
+            <div className="h-24 rounded-xl bg-ink-800/70" />
+          </div>
         ) : (
           <div className="space-y-3">
             {plan.map((r, i) => {

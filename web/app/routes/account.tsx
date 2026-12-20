@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/account";
 import { GoogleButton, UpgradeCard, useAccess } from "~/components/Access";
+import { downloadDailyReminderIcs } from "~/lib/calendar";
 import { isMockAuth, isMockPayments } from "~/lib/mock";
 import { cancelSubscription } from "~/lib/payments";
-import { SITE } from "~/lib/site";
 import { useStore } from "~/lib/store";
 import { signOut } from "~/lib/supabase";
 import { flush, refreshEntitlement } from "~/lib/sync";
@@ -86,7 +86,7 @@ export default function Account() {
         <div className="card space-y-3 border-teal-glow/40 bg-teal-glow/5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-glow">Pro Active</span>
-            <span className="chip border-teal-glow/40 text-teal-glow">₹{SITE.priceInr}/mo</span>
+            <span className="chip border-teal-glow/40 text-teal-glow">All 71 drills unlocked</span>
           </div>
           <p className="text-sm text-ink-300">
             {entitlement.proUntil
@@ -153,6 +153,18 @@ export default function Account() {
             onChange={(e) => setPrefs({ vibrate: e.target.checked })}
           />
         </label>
+        <label className="flex items-center justify-between gap-3 text-sm">
+          <span>
+            Quiet / Shared-Room Mode
+            <span className="block text-[11px] text-ink-400">Swaps loud projection drills for quiet breath, humming &amp; articulation</span>
+          </span>
+          <input
+            type="checkbox"
+            className="h-4 w-4 shrink-0 accent-saffron-500"
+            checked={!!prefs.quietMode}
+            onChange={(e) => setPrefs({ quietMode: e.target.checked })}
+          />
+        </label>
         <div className="flex items-center justify-between text-sm">
           <span>Hindi passage script</span>
           <div className="flex gap-1">
@@ -167,6 +179,33 @@ export default function Account() {
                 {sc === "devanagari" ? "देवनागरी" : "Roman"}
               </button>
             ))}
+          </div>
+        </div>
+        <div className="border-t border-ink-800 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div>
+              <div className="font-medium">Daily practice reminder</div>
+              <div className="text-[11px] text-ink-400">Add a recurring daily block to Google / Apple Calendar (.ics)</div>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="time"
+                aria-label="Daily reminder time"
+                className="rounded-lg border border-ink-700 bg-ink-900 px-2 py-1 text-xs text-ink-100"
+                value={prefs.reminderTime || "07:30"}
+                onChange={(e) => setPrefs({ reminderTime: e.target.value })}
+              />
+              <button
+                type="button"
+                className="btn-ghost px-3 py-1.5 text-xs"
+                onClick={() => {
+                  downloadDailyReminderIcs(prefs.reminderTime || "07:30", profile?.minutesPerDay ?? 10);
+                  setMsg("Calendar reminder (.ics) downloaded — tap it to add to your calendar.");
+                }}
+              >
+                Add to Calendar (.ics)
+              </button>
+            </div>
           </div>
         </div>
       </div>

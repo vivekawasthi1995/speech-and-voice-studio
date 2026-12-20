@@ -28,6 +28,8 @@ function timingSafeEqualHex(a: string, b: string): boolean {
   return diff === 0;
 }
 
+const FALLBACK_DAYS: Record<string, number> = { monthly: 31, quarterly: 92, yearly: 366 };
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -66,9 +68,12 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Subscription does not belong to this user" }, 403);
   }
 
+  const tier = String(sub?.notes?.tier ?? "monthly");
+  const currency = sub?.notes?.currency === "USD" ? "USD" : "INR";
+  const days = FALLBACK_DAYS[tier] ?? 31;
   const proUntil = sub.current_end
     ? new Date(sub.current_end * 1000).toISOString()
-    : new Date(Date.now() + 31 * 86400_000).toISOString();
+    : new Date(Date.now() + days * 86400_000).toISOString();
 
   const admin = createClient(supabaseUrl, serviceKey);
   await admin.from("subscriptions").upsert(
@@ -76,6 +81,8 @@ Deno.serve(async (req: Request) => {
       user_id: user.id,
       razorpay_subscription_id,
       razorpay_plan_id: sub.plan_id ?? null,
+      currency,
+      billing_interval: tier === "quarterly" || tier === "yearly" ? tier : "monthly",
       status: sub.status ?? "active",
       current_start: sub.current_start ? new Date(sub.current_start * 1000).toISOString() : null,
       current_end: proUntil,

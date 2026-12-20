@@ -3,6 +3,7 @@ import type { Route } from "./+types/progress";
 import { SignInNudge, useAccess } from "~/components/Access";
 import { BarChart } from "~/components/Charts";
 import { Disclaimer, LevelBadge, ProgressBar, Section, Stat } from "~/components/ui";
+import { VoiceJournal } from "~/components/VoiceJournal";
 import { FOCUS_BY_KEY } from "~/lib/catalog";
 import { addDays, fmtMinutes, WEEKDAY_SHORT, ymd } from "~/lib/dates";
 import { estimateCurrentScores, levelFor, ratingToScore } from "~/lib/progress";
@@ -132,6 +133,10 @@ export default function Progress() {
       )}
 
       {!signedIn && <SignInNudge />}
+
+      <Section title="Before & After Voice Journal">
+        <VoiceJournal />
+      </Section>
 
       <Section title="Recent sessions">
         {recent.length === 0 ? (

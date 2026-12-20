@@ -1,14 +1,12 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Route } from "./+types/exercise-detail";
 import { UpgradeCard, useAccess } from "~/components/Access";
+import { ExerciseVisual } from "~/components/ExerciseVisual";
 import { PassageCard } from "~/components/PassageCard";
 import { PHASE_LABELS } from "~/lib/catalog";
-import { EXERCISES, PASSAGES } from "~/lib/data";
-
-function findEx(id: string | undefined) {
-  if (!id) return undefined;
-  return EXERCISES.find((e) => e.id.toLowerCase() === id.toLowerCase());
-}
+import { fetchProExercise } from "~/lib/content-api";
+import type { Exercise, Passage } from "~/lib/types";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -20,6 +18,37 @@ export function meta({}: Route.MetaArgs) {
 export default function ExerciseDetail() {
   const { id } = useParams();
   const { signedIn, pro } = useAccess();
+  const [loading, setLoading] = useState(false);
+  const [ex, setEx] = useState<Exercise | null>(null);
+  const [passages, setPassages] = useState<Passage[]>([]);
+  const [related, setRelated] = useState<Pick<Exercise, "id" | "name" | "hindi_name" | "difficulty">[]>([]);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!signedIn || !pro || !id) return;
+    let cancelled = false;
+    setLoading(true);
+    setNotFound(false);
+    fetchProExercise(id)
+      .then((res) => {
+        if (!cancelled) {
+          setEx(res.exercise);
+          setPassages(res.passages ?? []);
+          setRelated(res.related ?? []);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setEx(null);
+          setNotFound(true);
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [signedIn, pro, id]);
 
   if (!signedIn || !pro) {
     return (
@@ -31,20 +60,19 @@ export default function ExerciseDetail() {
     );
   }
 
-  const ex = findEx(id);
+  if (loading) {
+    return <div className="card h-56 animate-pulse bg-ink-900/70" />;
+  }
 
-  if (!ex) {
+  if (notFound || !ex) {
     return (
       <div className="card text-center">
         <h1 className="text-xl font-bold">Exercise not found</h1>
-        <p className="mt-2 text-sm text-ink-300">Check the full library of {EXERCISES.length} drills.</p>
+        <p className="mt-2 text-sm text-ink-300">Check the full library of 71 drills.</p>
         <Link to="/exercises" className="btn-primary mt-4">Browse exercise bank</Link>
       </div>
     );
   }
-
-  const passages = PASSAGES.filter((p) => p.target_exercise_ids.includes(ex.id));
-  const related = EXERCISES.filter((e) => e.id !== ex.id && e.primary_bottleneck === ex.primary_bottleneck).slice(0, 4);
 
   return (
     <div className="space-y-4">
@@ -65,6 +93,8 @@ export default function ExerciseDetail() {
         <div className="deva mt-1 text-base text-ink-300">{ex.hindi_name}</div>
         <p className="mt-1 text-xs text-ink-400">Focus: <b className="text-ink-200">{ex.primary_bottleneck}</b></p>
       </div>
+
+      <ExerciseVisual exerciseId={ex.id} phase={ex.routine_phase} />
 
       <section className="card">
         <h2 className="text-xs font-bold uppercase tracking-wider text-ink-400">Instructions</h2>

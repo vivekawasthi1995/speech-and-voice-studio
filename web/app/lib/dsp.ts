@@ -195,3 +195,38 @@ export async function analyzeAudioBlob(blob: Blob, wordCount = 0): Promise<Acous
     ctx.close().catch(() => {});
   }
 }
+
+/**
+ * Fast live single-frame pitch (Hz) + RMS dB estimation for real-time voice tools.
+ */
+export function estimateLiveFrame(samples: Float32Array, sr: number): { hz: number | null; rms: number; db: number } {
+  let sumSq = 0;
+  for (let i = 0; i < samples.length; i++) sumSq += samples[i] * samples[i];
+  const rms = Math.sqrt(sumSq / Math.max(1, samples.length));
+  const dbfs = 20 * Math.log10(Math.max(rms, 1e-5));
+  // Intuitive vocal projection scale (~30 dB quiet room → ~95 dB strong stage shout)
+  const db = Math.round(Math.max(25, Math.min(100, dbfs + 92)));
+  if (rms < 0.012) return { hz: null, rms, db };
+  const ds = downsample(samples, sr, 16000);
+  const hz = estimateFrameF0(ds.data, 0, Math.min(ds.data.length, 640), ds.sr, 60, 480);
+  return { hz: hz ? Math.round(hz * 10) / 10 : null, rms, db };
+}
+
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+export function hzToMusicalNote(hz: number | null): string {
+  if (!hz || hz < 40) return "—";
+  const midi = Math.round(69 + 12 * Math.log2(hz / 440));
+  const note = NOTE_NAMES[((midi % 12) + 12) % 12];
+  const octave = Math.floor(midi / 12) - 1;
+  return `${note}${octave}`;
+}
+
+export function voiceArchetype(medianHz: number | null): { title: string; detail: string } {
+  if (!medianHz) return { title: "Speak to measure", detail: "Speak naturally for 5–10 seconds to classify your vocal register." };
+  if (medianHz < 105) return { title: "Deep Bass · Kharaj Authority", detail: "Rich, chest-anchored low frequency — iconic for narration, cinema & bass presence." };
+  if (medianHz < 135) return { title: "Warm Baritone", detail: "Commanding, resonant speaking register — ideal for podcasts, leadership & stage." };
+  if (medianHz < 175) return { title: "Clear Tenor / Low Alto", detail: "Balanced, agile mid-register with effortless clarity and dynamic range." };
+  if (medianHz < 225) return { title: "Expressive Alto / Mezzo", detail: "Warm, articulate register with strong emotional nuance and projection." };
+  return { title: "Bright Soprano", detail: "Crisp, high-clarity tone — pair with lower chest resonance for extra vocal warmth." };
+}

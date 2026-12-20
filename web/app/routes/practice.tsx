@@ -2,16 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/practice";
 import { SignInNudge, UpgradeCard, useAccess } from "~/components/Access";
+import { ExerciseVisual } from "~/components/ExerciseVisual";
 import { PassageCard } from "~/components/PassageCard";
 import { IconClose, IconMic, IconMute, IconNext, IconPause, IconPlay, IconPrev, IconSound } from "~/components/icons";
 import { FREE_PROGRAM_WEEKS, PHASE_LABELS } from "~/lib/catalog";
-import { EXERCISE_BY_ID, PASSAGE_BY_ID } from "~/lib/data";
+import { fetchQuickRoutine, hydrateExercisesById } from "~/lib/content-api";
 import { fmtDuration } from "~/lib/dates";
-import { buildQuickRoutine } from "~/lib/engine";
 import { track } from "~/lib/monitoring";
 import { pacerFor } from "~/lib/pacer";
+import { buildOfflineQuickRoutine, STARTER_DRILLS } from "~/lib/starter-drills";
 import { useStore } from "~/lib/store";
-import type { PacerStep, Routine, RoutineBlock } from "~/lib/types";
+import type { Exercise, PacerStep, Routine, RoutineBlock } from "~/lib/types";
 import { useProgram } from "~/lib/useProgram";
 
 export function meta({}: Route.MetaArgs) {
@@ -76,15 +77,46 @@ export default function Practice() {
   const program = useProgram();
   const { pro, signedIn } = useAccess();
 
-  // Resolve routine
-  const resolved = useMemo<{ routine: Routine | null; error?: string; locked?: boolean }>(() => {
+  const quickMinutes: 5 | 7 = minParam === 7 ? 7 : 5;
+  const [quickRoutine, setQuickRoutine] = useState<Routine>(() => buildOfflineQuickRoutine(quickMinutes));
+  const [hydratedMap, setHydratedMap] = useState<Record<string, Exercise>>({});
+
+  // Fetch quick routine from backend (falls back seamlessly to starter-drills offline)
+  useEffect(() => {
+    if (type !== "quick") return;
+    let cancelled = false;
+    fetchQuickRoutine(quickMinutes, profile?.language ?? "both", profile?.safetyFlags ?? [], !!prefs.quietMode).then((r) => {
+      if (!cancelled) setQuickRoutine(r);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [type, quickMinutes, profile?.language, profile?.safetyFlags, prefs.quietMode]);
+
+  // Hydrate exercise details for custom routines from backend
+  useEffect(() => {
+    if (type !== "custom" || !customId) return;
+    const found = customRoutines.find((x) => x.id === customId);
+    if (!found) return;
+    const ids = found.items.map((it) => it.exerciseId).filter((x): x is string => !!x);
+    if (!ids.length) return;
+    let cancelled = false;
+    hydrateExercisesById(ids).then((map) => {
+      if (!cancelled) setHydratedMap(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [type, customId, customRoutines]);
+
+  const resolved = useMemo<{ routine: Routine | null; error?: string; locked?: boolean; loading?: boolean }>(() => {
     if (type === "quick") {
-      const m = minParam === 7 ? 7 : 5;
-      return { routine: buildQuickRoutine(m, profile?.language ?? "both", profile?.safetyFlags ?? []) };
+      return { routine: quickRoutine };
     }
     if (type === "program") {
       if (!program) return { routine: null, error: "no_profile" };
       if (!pro && program.profile.programWeek > FREE_PROGRAM_WEEKS) return { routine: null, locked: true };
+      if (program.loading && program.plan.length === 0) return { routine: null, loading: true };
       const r = program.plan[Math.max(0, Math.min(program.plan.length - 1, dayParam - 1))];
       return { routine: r ?? null, error: r ? undefined : "not_found" };
     }
@@ -92,7 +124,7 @@ export default function Practice() {
       const found = customRoutines.find((x) => x.id === customId);
       if (!found) return { routine: null, error: "not_found" };
       const blocks: RoutineBlock[] = found.items.map((it) => {
-        const ex = it.exerciseId ? EXERCISE_BY_ID[it.exerciseId] : undefined;
+        const ex = it.exerciseId ? hydratedMap[it.exerciseId] ?? STARTER_DRILLS[it.exerciseId] : undefined;
         return {
           key: it.key,
           exerciseId: it.exerciseId,
@@ -103,6 +135,8 @@ export default function Practice() {
           pacer: it.exerciseId ? pacerFor(it.exerciseId, { nadiRatio: [4, 0, 8], aakarTargetSec: [15, 20] }) : null,
           note: it.note,
           vocabIds: it.vocabIds,
+          exercise: ex ?? null,
+          passage: null,
         };
       });
       return {
@@ -116,13 +150,22 @@ export default function Practice() {
       };
     }
     return { routine: null, error: "not_found" };
-  }, [type, minParam, dayParam, customId, profile, customRoutines, program, pro]);
+  }, [type, quickRoutine, dayParam, customId, customRoutines, hydratedMap, program, pro]);
 
   if (resolved.locked) {
     return (
       <div className="mx-auto max-w-lg p-4 pt-12">
         <UpgradeCard reason={`Your ${FREE_PROGRAM_WEEKS} free weeks are complete. Go Pro to continue your weekly progression.`} />
         <Link to="/app" className="btn-quiet mt-4 w-full">Back to Today</Link>
+      </div>
+    );
+  }
+
+  if (resolved.loading) {
+    return (
+      <div className="mx-auto max-w-lg p-6 pt-24 text-center">
+        <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-saffron-500 border-t-transparent" />
+        <p className="mt-4 text-sm text-ink-300">Loading your routine…</p>
       </div>
     );
   }
@@ -195,9 +238,10 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
   const startedAtRef = useRef<string>(new Date().toISOString());
   const loggedRef = useRef(false);
 
-  const block = routine.blocks[blockIdx];
-  const exercise = block?.exerciseId ? EXERCISE_BY_ID[block.exerciseId] : undefined;
-  const passage = block?.passageId ? PASSAGE_BY_ID[block.passageId] : undefined;
+  const safeIdx = Math.min(blockIdx, Math.max(0, routine.blocks.length - 1));
+  const block = routine.blocks[safeIdx];
+  const exercise = block?.exercise ?? (block?.exerciseId ? STARTER_DRILLS[block.exerciseId] : undefined);
+  const passage = block?.passage ?? undefined;
   const targetSec = (block?.durationSec ?? 60) + extraSec;
   const remainingSec = Math.max(0, targetSec - elapsedInBlock);
   const attachedVocab = useMemo(
@@ -412,7 +456,6 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
               <button
                 className="btn-ghost mt-3 w-full py-2 text-xs"
                 onClick={() => {
-                  // Attach fatigue to the most recent session log
                   const st = useStore.getState();
                   if (st.sessions.length) {
                     const last = st.sessions[st.sessions.length - 1];
@@ -470,7 +513,7 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
         </button>
         <div className="text-center">
           <div className="text-xs font-semibold text-saffron-300">
-            Drill {blockIdx + 1} of {routine.blocks.length}
+            Drill {safeIdx + 1} of {routine.blocks.length}
             {block.phase ? ` · ${PHASE_LABELS[block.phase]}` : ""}
           </div>
           <div className="max-w-[200px] truncate text-[11px] text-ink-400">{routine.title}</div>
@@ -501,7 +544,7 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
           <div key={b.key} className="h-1 flex-1 overflow-hidden rounded-full bg-ink-800">
             <div
               className="h-full bg-saffron-500 transition-all"
-              style={{ width: i < blockIdx ? "100%" : i === blockIdx ? `${Math.min(100, (elapsedInBlock / targetSec) * 100)}%` : "0%" }}
+              style={{ width: i < safeIdx ? "100%" : i === safeIdx ? `${Math.min(100, (elapsedInBlock / targetSec) * 100)}%` : "0%" }}
             />
           </div>
         ))}
@@ -515,10 +558,18 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
           {block.note && <p className="mt-1 text-xs font-medium text-saffron-300">{block.note}</p>}
         </div>
 
+        {/* Animated SVG Visual Guide & MP3 Audio Reference */}
+        <ExerciseVisual
+          exerciseId={block.exerciseId}
+          phase={block.phase}
+          pacerStep={playing ? pacerState?.step ?? null : null}
+          compact
+        />
+
         {/* Breath Pacer OR Standard Countdown */}
         {pacerState ? (
           <div className="flex flex-col items-center py-2">
-            <div className="relative grid h-52 w-52 place-items-center">
+            <div className="relative grid h-48 w-48 place-items-center">
               <div
                 className={`absolute inset-0 rounded-full border-2 transition-transform duration-300 ease-linear ${pacerBorder}`}
                 style={{ transform: `scale(${pacerScale})` }}
@@ -537,10 +588,10 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center py-4">
-            <div className="grid h-44 w-44 place-items-center rounded-full border-4 border-ink-700 bg-ink-900">
+          <div className="flex flex-col items-center py-3">
+            <div className="grid h-40 w-40 place-items-center rounded-full border-4 border-ink-700 bg-ink-900">
               <div className="text-center">
-                <div className="text-5xl font-extrabold tabular-nums">{fmtDuration(remainingSec)}</div>
+                <div className="text-4xl font-extrabold tabular-nums">{fmtDuration(remainingSec)}</div>
                 <div className="mt-1 text-xs text-ink-400">of {fmtDuration(targetSec)}</div>
               </div>
             </div>
@@ -602,9 +653,7 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
             {recording ? "Stop" : "Record"}
           </button>
           {recErr && <p className="w-full text-xs text-red-400">{recErr}</p>}
-          {recUrl && (
-            <audio src={recUrl} controls className="mt-2 h-9 w-full" />
-          )}
+          {recUrl && <audio src={recUrl} controls className="mt-2 h-9 w-full" />}
           <p className="w-full text-[10px] text-ink-400">Audio stays in this browser tab only and is never uploaded.</p>
         </div>
 
@@ -620,7 +669,7 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
         <div className="mx-auto flex max-w-lg items-center justify-center gap-6">
           <button
             className="btn-ghost h-12 w-12 rounded-full p-0"
-            disabled={blockIdx === 0}
+            disabled={safeIdx === 0}
             aria-label="Previous drill"
             onClick={() => {
               setBlockIdx((i) => Math.max(0, i - 1));
@@ -645,9 +694,9 @@ function RoutinePlayer({ routine, vocab, prefs, setPrefs, signedIn, programWeek,
 
           <button
             className="btn-ghost h-12 w-12 rounded-full p-0"
-            aria-label={blockIdx + 1 < routine.blocks.length ? "Next drill" : "Finish"}
+            aria-label={safeIdx + 1 < routine.blocks.length ? "Next drill" : "Finish"}
             onClick={() => {
-              if (blockIdx + 1 < routine.blocks.length) {
+              if (safeIdx + 1 < routine.blocks.length) {
                 setBlockIdx((i) => i + 1);
                 setElapsedInBlock(0);
                 setExtraSec(0);

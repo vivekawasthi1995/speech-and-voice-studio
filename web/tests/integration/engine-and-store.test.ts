@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { cleanReferenceWords } from "~/lib/analyzer";
 import { FOCUS_AREAS, FREE_MAX_BUDGET_MIN, FREE_PROGRAM_WEEKS, GOALS, PROFESSIONS } from "~/lib/catalog";
-import { analyzePcm } from "~/lib/dsp";
+import { analyzePcm, hzToMusicalNote, voiceArchetype } from "~/lib/dsp";
+import { buildDailyReminderIcs } from "~/lib/calendar";
+import { GUIDES } from "~/lib/guides-data";
+import { audioGuideForExercise, visualForExercise } from "~/lib/media-map";
+import { PRICING } from "~/lib/site";
 import { addDays, ymd } from "~/lib/dates";
 import { buildQuickRoutine, buildRoutine, buildWeekPlan, PHASE_ORDER } from "~/lib/engine";
 import { pacerFor, PACER_IDS } from "~/lib/pacer";
@@ -261,5 +265,51 @@ describe("Browser DSP Acoustic Metrics & Text Cleaner", () => {
   it("strips passage markdown cues while preserving Devanagari and English words", () => {
     const words = cleanReferenceWords("*Chest* हमारे पास **समय** की / कमी // नहीं है।");
     expect(words).toEqual(["हमारे", "पास", "समय", "की", "कमी", "नहीं", "है"]);
+  });
+
+  it("maps frequencies to musical notes and vocal archetypes accurately", () => {
+    expect(hzToMusicalNote(110)).toBe("A2");
+    expect(hzToMusicalNote(220)).toBe("A3");
+    expect(voiceArchetype(95).title).toContain("Deep Bass");
+    expect(voiceArchetype(120).title).toContain("Baritone");
+    expect(voiceArchetype(240).title).toContain("Soprano");
+  });
+});
+
+describe("Multi-Tier Pricing, Visuals, Calendar & Bilingual Guides", () => {
+  it("exposes exact India INR (79/200/600) and half-price US USD pricing tiers", () => {
+    expect(PRICING.INR.monthly.price).toBe(79);
+    expect(PRICING.INR.quarterly.price).toBe(200);
+    expect(PRICING.INR.yearly.price).toBe(600);
+    expect(PRICING.USD.monthly.price).toBe(4.99);
+    expect(PRICING.USD.quarterly.price).toBe(11.99);
+    expect(PRICING.USD.yearly.price).toBe(34.99);
+  });
+
+  it("maps core exercises to animated SVG guides and synthesized MP3 audio demos", () => {
+    expect(visualForExercise("PRN-01")).toBe("nadi_shodhana");
+    expect(visualForExercise("PIT-02")).toBe("pitch_siren");
+    expect(visualForExercise("PIT-07")).toBe("straw_sovt");
+    expect(visualForExercise("STM-01")).toBe("straw_sovt");
+    expect(audioGuideForExercise("PIT-01")?.src).toBe("/audio/kharaj-tanpura-drone.mp3");
+    expect(audioGuideForExercise("PIT-07")?.src).toBe("/audio/pitch-glide-hills.mp3");
+    expect(audioGuideForExercise("STM-04")?.src).toBe("/audio/lip-trill-siren.mp3");
+  });
+
+  it("generates a valid RFC 5545 recurring daily .ics calendar reminder", () => {
+    const ics = buildDailyReminderIcs("07:30", 15, "https://speechvoicestudio.com/app");
+    expect(ics).toContain("BEGIN:VCALENDAR");
+    expect(ics).toContain("RRULE:FREQ=DAILY");
+    expect(ics).toContain("Daily Voice & Speech Riyaz (15 min)");
+    expect(ics).toContain("END:VCALENDAR");
+  });
+
+  it("provides 6 bilingual SEO guides without leaking the 71-drill bank", () => {
+    expect(GUIDES.length).toBe(6);
+    for (const g of GUIDES) {
+      expect(g.slug).toBeTruthy();
+      expect(g.sections.length).toBeGreaterThanOrEqual(2);
+      expect(g.toolLink.to).toMatch(/^\/(tools|practice|voice-check)/);
+    }
   });
 });

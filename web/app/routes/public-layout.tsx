@@ -9,8 +9,10 @@ export default function PublicLayout() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Logo />
           <nav className="flex items-center gap-1 text-sm">
-            <NavLink to="/help" className="btn-quiet hidden sm:inline-flex">Help</NavLink>
+            <NavLink to="/tools" className="btn-quiet">Free Tools</NavLink>
+            <NavLink to="/guides" className="btn-quiet hidden sm:inline-flex">Guides</NavLink>
             <NavLink to="/pricing" className="btn-quiet">Pricing</NavLink>
+            <NavLink to="/help" className="btn-quiet hidden md:inline-flex">Help</NavLink>
             <Link to="/app" className="btn-primary py-2">Open app</Link>
           </nav>
         </div>
@@ -23,10 +25,11 @@ export default function PublicLayout() {
             <p className="mt-3 max-w-sm">{SITE.tagline}. Hindi & English. Built on Natyashastra, pranayama and modern voice science.</p>
           </div>
           <div className="flex flex-col gap-2">
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/help">Help & FAQ</Link>
+            <Link to="/tools">Free Voice Tools</Link>
+            <Link to="/guides">Hindi &amp; English Guides</Link>
+            <Link to="/pricing">Pricing (INR &amp; USD)</Link>
+            <Link to="/help">Help &amp; FAQ</Link>
             <Link to="/about">About</Link>
-            <Link to="/start">Build a routine</Link>
           </div>
           <div className="flex flex-col gap-2">
             <Link to="/contact">Contact us</Link>

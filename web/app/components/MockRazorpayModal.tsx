@@ -1,16 +1,23 @@
 import { useEffect, useState } from "react";
-import { SITE } from "~/lib/site";
+import { PRICING, SITE, type BillingTier, type Currency } from "~/lib/site";
 
 interface CheckoutRequest {
   email?: string;
   name?: string;
+  tier: BillingTier;
+  currency: Currency;
   resolve: (ok: boolean) => void;
 }
 
 let listener: ((req: CheckoutRequest | null) => void) | null = null;
 
 /** Opens the mock Razorpay checkout dialog and resolves true on Pay or false on Cancel. */
-export function openMockRazorpay(info: { email?: string; name?: string }): Promise<boolean> {
+export function openMockRazorpay(info: {
+  email?: string;
+  name?: string;
+  tier: BillingTier;
+  currency: Currency;
+}): Promise<boolean> {
   return new Promise((resolve) => {
     if (!listener) {
       resolve(true);
@@ -34,6 +41,8 @@ export function MockRazorpayModal() {
 
   if (!req) return null;
 
+  const plan = PRICING[req.currency][req.tier];
+
   const close = (ok: boolean) => {
     const current = req;
     setReq(null);
@@ -52,11 +61,13 @@ export function MockRazorpayModal() {
         <div className="flex items-center justify-between border-b border-ink-800 pb-3">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-saffron-300">Razorpay · Mock Mode</div>
-            <div className="font-bold">{SITE.name} Pro</div>
+            <div className="font-bold">
+              {SITE.name} Pro ({plan.label})
+            </div>
           </div>
           <div className="text-right">
-            <div className="text-xl font-extrabold text-saffron-400">₹{SITE.priceInr}</div>
-            <div className="text-[10px] text-ink-400">per month</div>
+            <div className="text-xl font-extrabold text-saffron-400">{plan.display}</div>
+            <div className="text-[10px] text-ink-400">{plan.period}</div>
           </div>
         </div>
 
@@ -73,7 +84,7 @@ export function MockRazorpayModal() {
             aria-pressed={method === "upi"}
             onClick={() => setMethod("upi")}
           >
-            UPI AutoPay
+            {req.currency === "INR" ? "UPI / AutoPay" : "Apple / Google Pay"}
           </button>
           <button
             type="button"
@@ -86,7 +97,7 @@ export function MockRazorpayModal() {
         </div>
 
         <p className="text-[11px] leading-relaxed text-ink-400">
-          Third-party payment mock is active. Clicking pay below simulates a verified Razorpay subscription charge with zero real billing.
+          Third-party payment mock is active. Clicking pay below simulates a verified {plan.label.toLowerCase()} subscription ({plan.display}) with zero real billing.
         </p>
 
         <div className="flex flex-col gap-2">
@@ -96,10 +107,10 @@ export function MockRazorpayModal() {
             disabled={processing}
             onClick={() => {
               setProcessing(true);
-              window.setTimeout(() => close(true), 250);
+              window.setTimeout(() => close(true), 200);
             }}
           >
-            {processing ? "Authorising…" : `Pay ₹${SITE.priceInr} (Simulate Success)`}
+            {processing ? "Authorising…" : `Pay ${plan.display} (Simulate Success)`}
           </button>
           <button type="button" className="btn-ghost w-full py-2 text-xs" disabled={processing} onClick={() => close(false)}>
             Cancel

@@ -1,13 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Route } from "./+types/routine-edit";
 import { UpgradeCard, useAccess } from "~/components/Access";
 import { IconDown, IconLock, IconPlus, IconTrash, IconUp } from "~/components/icons";
 import { PHASE_LABELS } from "~/lib/catalog";
-import { EXERCISES, EXERCISE_BY_ID } from "~/lib/data";
+import { fetchProCatalog } from "~/lib/content-api";
 import { fmtDuration, fmtMinutes, uid } from "~/lib/dates";
 import { useStore } from "~/lib/store";
-import type { CustomRoutineItem, Phase } from "~/lib/types";
+import type { CustomRoutineItem, Exercise, Phase } from "~/lib/types";
 
 export function meta({}: Route.MetaArgs) {
   return [{ title: "Edit routine | Speech & Voice Studio" }, { name: "robots", content: "noindex" }];
@@ -28,14 +28,35 @@ export default function RoutineEdit() {
   const [name, setName] = useState(existing?.name ?? "");
   const [items, setItems] = useState<CustomRoutineItem[]>(existing?.items ?? []);
   const [showPicker, setShowPicker] = useState(false);
+  const [bankExercises, setBankExercises] = useState<Exercise[]>([]);
+  const [loadingBank, setLoadingBank] = useState(false);
   const [search, setSearch] = useState("");
   const [phaseFilter, setPhaseFilter] = useState<Phase | "all">("all");
   const [customTitle, setCustomTitle] = useState("");
   const [customSec, setCustomSec] = useState(120);
 
+  useEffect(() => {
+    if (!canBrowseBank || !showPicker || bankExercises.length > 0) return;
+    let cancelled = false;
+    setLoadingBank(true);
+    fetchProCatalog()
+      .then((list) => {
+        if (!cancelled) {
+          setBankExercises(list);
+          setLoadingBank(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoadingBank(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [canBrowseBank, showPicker, bankExercises.length]);
+
   const filteredExercises = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return EXERCISES.filter((e) => {
+    return bankExercises.filter((e) => {
       if (phaseFilter !== "all" && e.routine_phase !== phaseFilter) return false;
       if (!q) return true;
       return (
@@ -45,7 +66,7 @@ export default function RoutineEdit() {
         e.primary_bottleneck.toLowerCase().includes(q)
       );
     });
-  }, [search, phaseFilter]);
+  }, [bankExercises, search, phaseFilter]);
 
   if (isNew && !pro && customRoutines.length >= 1) {
     return (
@@ -92,9 +113,7 @@ export default function RoutineEdit() {
     );
   };
 
-  const addExercise = (exId: string) => {
-    const ex = EXERCISE_BY_ID[exId];
-    if (!ex) return;
+  const addExercise = (ex: Exercise) => {
     setItems((cur) => [
       ...cur,
       {
@@ -246,19 +265,23 @@ export default function RoutineEdit() {
               ))}
             </div>
             <div className="max-h-60 space-y-1.5 overflow-y-auto pt-1">
-              {filteredExercises.map((e) => (
-                <button
-                  key={e.id}
-                  onClick={() => addExercise(e.id)}
-                  className="w-full rounded-xl bg-ink-800 p-2.5 text-left text-xs hover:bg-ink-700"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold">{e.name}</span>
-                    <span className="text-ink-400">{e.recommended_duration_min}m</span>
-                  </div>
-                  <div className="deva text-[11px] text-ink-400">{e.hindi_name} · {e.difficulty}</div>
-                </button>
-              ))}
+              {loadingBank ? (
+                <p className="py-4 text-center text-xs text-ink-400">Loading 71 drills from backend…</p>
+              ) : (
+                filteredExercises.map((e) => (
+                  <button
+                    key={e.id}
+                    onClick={() => addExercise(e)}
+                    className="w-full rounded-xl bg-ink-800 p-2.5 text-left text-xs hover:bg-ink-700"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold">{e.name}</span>
+                      <span className="text-ink-400">{e.recommended_duration_min}m</span>
+                    </div>
+                    <div className="deva text-[11px] text-ink-400">{e.hindi_name} · {e.difficulty}</div>
+                  </button>
+                ))
+              )}
             </div>
           </div>
         )}

@@ -48,9 +48,12 @@ Deno.serve(async (req: Request) => {
   const subId = sub?.id ? String(sub.id) : null;
   if (!subId) return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
 
-  let userId = (sub?.notes as Record<string, unknown> | undefined)?.user_id
-    ? String((sub!.notes as Record<string, unknown>).user_id)
-    : null;
+  const notes = (sub?.notes as Record<string, unknown> | undefined) ?? {};
+  let userId = notes.user_id ? String(notes.user_id) : null;
+  const tierRaw = notes.tier ? String(notes.tier) : "monthly";
+  const tier = tierRaw === "quarterly" || tierRaw === "yearly" ? tierRaw : "monthly";
+  const currency = notes.currency === "USD" ? "USD" : "INR";
+  const fallbackDays = tier === "yearly" ? 366 : tier === "quarterly" ? 92 : 31;
 
   if (!userId) {
     const { data: existing } = await admin
@@ -71,6 +74,8 @@ Deno.serve(async (req: Request) => {
         razorpay_subscription_id: subId,
         razorpay_plan_id: sub?.plan_id ? String(sub.plan_id) : null,
         status: sub?.status ? String(sub.status) : eventType,
+        currency,
+        billing_interval: tier,
         current_start: currentStart,
         current_end: currentEnd,
         raw: sub,
@@ -80,7 +85,7 @@ Deno.serve(async (req: Request) => {
     );
 
     if (["subscription.authenticated", "subscription.activated", "subscription.charged"].includes(eventType)) {
-      const proUntil = currentEnd ?? new Date(Date.now() + 31 * 86400_000).toISOString();
+      const proUntil = currentEnd ?? new Date(Date.now() + fallbackDays * 86400_000).toISOString();
       await admin
         .from("profiles")
         .update({ plan: "pro", pro_until: proUntil, updated_at: new Date().toISOString() })

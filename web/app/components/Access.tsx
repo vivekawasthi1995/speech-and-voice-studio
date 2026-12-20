@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "~/lib/auth";
 import { reportError } from "~/lib/monitoring";
 import { startSubscription } from "~/lib/payments";
-import { SITE } from "~/lib/site";
+import { detectCurrency, PRICING, type BillingTier, type Currency } from "~/lib/site";
 import { isPro, useStore } from "~/lib/store";
 import { signInWithGoogle } from "~/lib/supabase";
 import { IconLock } from "./icons";
@@ -12,6 +12,14 @@ export function useAccess() {
   const user = useAuth((s) => s.user);
   const entitlement = useStore((s) => s.entitlement);
   return { signedIn: !!user, pro: isPro(entitlement), user };
+}
+
+export function useCurrency() {
+  const [currency, setCurrency] = useState<Currency>("INR");
+  useEffect(() => {
+    setCurrency(detectCurrency());
+  }, []);
+  return [currency, setCurrency] as const;
 }
 
 export function GoogleButton({ next, label = "Continue with Google" }: { next?: string; label?: string }) {
@@ -70,26 +78,80 @@ export function SignInNudge({ title = "Save your progress", body }: { title?: st
   );
 }
 
-export function UpgradeCard({ reason }: { reason?: string }) {
+export function UpgradeCard({
+  reason,
+  defaultTier = "quarterly",
+  currencyOverride,
+}: {
+  reason?: string;
+  defaultTier?: BillingTier;
+  currencyOverride?: Currency;
+}) {
   const { signedIn } = useAccess();
+  const [detectedCurrency, setDetectedCurrency] = useCurrency();
+  const currency = currencyOverride ?? detectedCurrency;
+  const [tier, setTier] = useState<BillingTier>(defaultTier);
   const setEntitlement = useStore((s) => s.setEntitlement);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+
+  const plans = PRICING[currency];
+  const selected = plans[tier];
+
   return (
     <div className="card border-saffron-500/40 bg-gradient-to-br from-saffron-500/15 via-lotus-400/5 to-transparent">
-      <div className="flex items-center gap-2 text-saffron-300">
-        <IconLock width={18} height={18} />
-        <span className="text-xs font-bold uppercase tracking-wider">Pro</span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-saffron-300">
+          <IconLock width={18} height={18} />
+          <span className="text-xs font-bold uppercase tracking-wider">Pro</span>
+        </div>
+        {!currencyOverride && (
+          <div className="flex rounded-lg border border-ink-700 bg-ink-900 p-0.5 text-[11px]">
+            {(["INR", "USD"] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setDetectedCurrency(c)}
+                className={`rounded-md px-2 py-0.5 font-semibold ${currency === c ? "bg-saffron-500 text-ink-950" : "text-ink-400"}`}
+              >
+                {c === "INR" ? "🇮🇳 INR" : "🇺🇸 USD"}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
+
       <h3 className="mt-2 text-lg font-bold">Unlock your full 90-day program</h3>
       {reason && <p className="mt-1 text-sm text-ink-300">{reason}</p>}
       <ul className="mt-3 space-y-1 text-sm text-ink-300">
         <li>✓ 15–60 min daily routines &amp; full 90-day progression</li>
-        <li>✓ Full 71-exercise bank for custom routines</li>
+        <li>✓ Full 71-exercise bank with animated guides &amp; audio demos</li>
         <li>✓ Unlimited custom routines &amp; audition drills</li>
         <li>✓ Unlimited Hindi &amp; English word, twister &amp; passage bank</li>
       </ul>
-      <div className="mt-4">
+
+      {/* 3-tier selector */}
+      <div className="mt-4 grid grid-cols-3 gap-1.5">
+        {(["monthly", "quarterly", "yearly"] as BillingTier[]).map((t) => {
+          const p = plans[t];
+          return (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={tier === t}
+              onClick={() => setTier(t)}
+              className="option flex flex-col items-center p-2 text-center"
+            >
+              <span className="text-[10px] font-semibold text-ink-400">{p.label}</span>
+              <span className="mt-0.5 text-base font-extrabold text-ink-100">{p.display}</span>
+              <span className="text-[10px] text-saffron-300">{p.perMonth}</span>
+            </button>
+          );
+        })}
+      </div>
+      {selected.badge && <p className="mt-1.5 text-center text-[11px] font-medium text-teal-glow">{selected.badge}</p>}
+
+      <div className="mt-3">
         {signedIn ? (
           <button
             className="btn-primary w-full"
@@ -98,7 +160,7 @@ export function UpgradeCard({ reason }: { reason?: string }) {
               setBusy(true);
               setMsg(null);
               try {
-                const r = await startSubscription();
+                const r = await startSubscription(tier, currency);
                 setEntitlement({ plan: r.plan, proUntil: r.pro_until });
                 setMsg("You're Pro now. Happy riyaz! 🎉");
               } catch (e) {
@@ -112,14 +174,15 @@ export function UpgradeCard({ reason }: { reason?: string }) {
               }
             }}
           >
-            {busy ? "Opening Razorpay…" : `Go Pro · ₹${SITE.priceInr}/month`}
+            {busy ? "Opening Razorpay…" : `Go Pro · ${selected.display}${selected.period}`}
           </button>
         ) : (
-          <GoogleButton label={`Sign in to go Pro · ₹${SITE.priceInr}/mo`} />
+          <GoogleButton label={`Sign in to go Pro · ${selected.display}${selected.period}`} />
         )}
         {msg && <p className="mt-2 text-sm text-ink-300">{msg}</p>}
         <p className="mt-2 text-center text-[11px] text-ink-400">
-          UPI AutoPay / cards via Razorpay · cancel anytime · <Link to="/pricing" className="underline">details</Link>
+          {currency === "INR" ? "UPI / cards via Razorpay" : "Cards / international via Razorpay · 50% below US rivals"} · cancel anytime ·{" "}
+          <Link to="/pricing" className="underline">details</Link>
         </p>
       </div>
     </div>

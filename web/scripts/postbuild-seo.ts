@@ -11,9 +11,21 @@ if (!process.env.VITE_SITE_URL && existsSync(envPath)) {
   if (m?.[1]?.trim()) siteUrl = m[1].trim().replace(/\/$/, "");
 }
 
-// Only public marketing & legal routes are indexed; /exercises is private (Pro-only) and excluded.
+// Public marketing, free viral voice tools, bilingual guides & legal routes.
+// /exercises is private (Pro-only & backend-served) and explicitly excluded.
 const staticPaths = [
   "/",
+  "/tools",
+  "/tools/voice-pitch",
+  "/tools/volume-meter",
+  "/tools/breath-pace",
+  "/guides",
+  "/guides/deep-voice-naturally",
+  "/guides/hindi-nuqta-pronunciation-guide",
+  "/guides/stop-mumbling-in-interviews",
+  "/guides/5-minute-pre-audition-warmup",
+  "/guides/speak-for-60-minutes-without-losing-voice",
+  "/guides/breath-control-long-sentences",
   "/pricing",
   "/help",
   "/about",
@@ -30,7 +42,7 @@ ${staticPaths
   .map(
     (p) =>
       `  <url><loc>${siteUrl}${p}</loc><lastmod>${today}</lastmod><changefreq>${
-        p === "/" ? "weekly" : "monthly"
+        p === "/" || p.startsWith("/tools") || p.startsWith("/guides") ? "weekly" : "monthly"
       }</changefreq></url>`,
   )
   .join("\n")}

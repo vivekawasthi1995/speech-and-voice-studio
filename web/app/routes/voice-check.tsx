@@ -3,13 +3,12 @@ import { Link } from "react-router";
 import type { Route } from "./+types/voice-check";
 import { IconCheck, IconMic, IconPlay, IconPlus } from "~/components/icons";
 import { Section, Stat } from "~/components/ui";
-import bank from "~/data/exercises.json";
 import { analyzeSpeech, cleanReferenceWords, type AnalysisReport, type WordScore } from "~/lib/analyzer";
-import { PASSAGES } from "~/lib/data";
 import { fmtDuration } from "~/lib/dates";
 import { analyzeAudioBlob, type AcousticMetrics } from "~/lib/dsp";
 import { track } from "~/lib/monitoring";
 import { ENV } from "~/lib/site";
+import { VOICE_CHECK_PRESETS } from "~/lib/starter-drills";
 import { useStore } from "~/lib/store";
 
 export function meta({}: Route.MetaArgs) {
@@ -23,30 +22,7 @@ interface PresetPassage {
   text: string;
 }
 
-const D1_DIAG = (bank as { baseline_diagnostics?: { test_id: string; name: string; prompt_text: string }[] }).baseline_diagnostics?.find(
-  (d) => d.test_id === "D1",
-);
-
-const BUILTIN_PRESETS: PresetPassage[] = [
-  ...(D1_DIAG
-    ? [
-        {
-          id: "D1",
-          label: "Hindi Clarity Diagnostic (D1 · Nuqta, श-ष-स, Retroflex)",
-          language: "hindi" as const,
-          text: D1_DIAG.prompt_text,
-        },
-      ]
-    : []),
-  ...PASSAGES.filter((p) => p.text_devanagari || p.text_english)
-    .slice(0, 5)
-    .map((p) => ({
-      id: p.passage_id,
-      label: `${p.language === "Hindi (P0)" ? "Hindi" : "English"} · ${p.skill_focus}`,
-      language: (p.language === "Hindi (P0)" ? "hindi" : "english") as "hindi" | "english",
-      text: p.text_devanagari ?? p.text_english ?? "",
-    })),
-];
+const BUILTIN_PRESETS: PresetPassage[] = VOICE_CHECK_PRESETS;
 
 export default function VoiceCheck() {
   const vocab = useStore((s) => s.vocab);

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { addDays, daysBetween, uid, ymd } from "./dates";
-import { plannedWeekdays } from "./engine";
+import { plannedWeekdays } from "./catalog";
 import type { Checkpoint, CustomRoutine, Profile, SessionLog, VocabItem } from "./types";
 
 export type SyncOp =
@@ -27,7 +27,13 @@ interface State {
   checkpoints: Checkpoint[];
   entitlement: Entitlement;
   pendingOps: SyncOp[];
-  prefs: { sound: boolean; vibrate: boolean; script: "devanagari" | "romanized" };
+  prefs: {
+    sound: boolean;
+    vibrate: boolean;
+    script: "devanagari" | "romanized";
+    quietMode: boolean;
+    reminderTime: string;
+  };
   dismissedInstall: boolean;
 
   setProfile: (p: Omit<Profile, "createdAt" | "programStartDate" | "programWeek" | "weekStartDate" | "repeatedWeeks">) => void;
@@ -64,7 +70,7 @@ const initial = {
   checkpoints: [],
   entitlement: { plan: "free" as const, proUntil: null },
   pendingOps: [],
-  prefs: { sound: true, vibrate: true, script: "devanagari" as const },
+  prefs: { sound: true, vibrate: true, script: "devanagari" as const, quietMode: false, reminderTime: "07:30" },
   dismissedInstall: false,
 };
 
