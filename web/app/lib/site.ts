@@ -11,6 +11,7 @@ export const ENV = {
   supabaseUrl: import.meta.env.VITE_SUPABASE_URL as string | undefined,
   supabaseKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined,
   razorpayKeyId: import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined,
+  analyzerUrl: import.meta.env.VITE_ANALYZER_URL as string | undefined,
   sentryDsn: import.meta.env.VITE_SENTRY_DSN as string | undefined,
   ga4Id: import.meta.env.VITE_GA4_ID as string | undefined,
   cfBeaconToken: import.meta.env.VITE_CF_BEACON_TOKEN as string | undefined,

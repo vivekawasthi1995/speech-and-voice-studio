@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router";
 import type { Route } from "./+types/vocab";
 import { UpgradeCard, useAccess } from "~/components/Access";
 import { IconClose, IconMic, IconPause, IconPlay, IconPlus, IconTrash } from "~/components/icons";
@@ -69,14 +70,19 @@ export default function Vocab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-end justify-between">
+      <div className="flex items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">My bank</h1>
           <p className="text-sm text-ink-400">Target words, tongue twisters &amp; passages in Hindi or English.</p>
         </div>
-        <button className="btn-primary py-2 text-xs" onClick={() => startEdit()}>
-          <IconPlus width={16} height={16} /> Add
-        </button>
+        <div className="flex items-center gap-1.5">
+          <Link to="/voice-check" className="btn-ghost py-2 text-xs text-teal-glow">
+            Check speech
+          </Link>
+          <button className="btn-primary py-2 text-xs" onClick={() => startEdit()}>
+            <IconPlus width={16} height={16} /> Add
+          </button>
+        </div>
       </div>
 
       {/* Filters */}

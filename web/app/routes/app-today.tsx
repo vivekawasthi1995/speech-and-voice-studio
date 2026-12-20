@@ -143,6 +143,15 @@ export default function Today() {
 
       <QuickRoutines />
 
+      <Link to="/voice-check" className="card group flex items-center justify-between border-teal-glow/30 bg-teal-glow/5">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-wider text-teal-glow">Pronunciation &amp; Pitch Check</div>
+          <div className="mt-0.5 font-semibold">Check mispronounced words &amp; voice metrics</div>
+          <div className="text-xs text-ink-400">Record or upload 1–2 min speech · tap flagged words to replay</div>
+        </div>
+        <span className="text-xs font-semibold text-teal-glow group-hover:underline">Open →</span>
+      </Link>
+
       <Section title="My routines" action={<Link to="/routines" className="text-xs text-saffron-300">Manage</Link>}>
         {routines.length === 0 ? (
           <Link to="/routines/new" className="card block text-sm text-ink-300">

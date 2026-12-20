@@ -25,6 +25,7 @@ export default [
     route("exercises", "routes/exercises.tsx"),
     route("exercises/:id", "routes/exercise-detail.tsx"),
     route("vocab", "routes/vocab.tsx"),
+    route("voice-check", "routes/voice-check.tsx"),
     route("progress", "routes/progress.tsx"),
     route("account", "routes/account.tsx"),
   ]),

@@ -184,4 +184,60 @@ test.describe("Speech & Voice Studio — End-to-End", () => {
 
     expect(errors).toEqual([]);
   });
+
+  test("Voice & Pronunciation Check analyzes uploaded WAV pitch locally, flags Hindi words, and saves to My bank", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+
+    // Synthesize a valid 1.6s 16kHz mono 16-bit WAV at 140 Hz with a trailing volume drop
+    const sr = 16000;
+    const n = Math.floor(sr * 1.6);
+    const buf = Buffer.alloc(44 + n * 2);
+    buf.write("RIFF", 0);
+    buf.writeUInt32LE(36 + n * 2, 4);
+    buf.write("WAVEfmt ", 8);
+    buf.writeUInt32LE(16, 16);
+    buf.writeUInt16LE(1, 20);
+    buf.writeUInt16LE(1, 22);
+    buf.writeUInt32LE(sr, 24);
+    buf.writeUInt32LE(sr * 2, 28);
+    buf.writeUInt16LE(2, 32);
+    buf.writeUInt16LE(16, 34);
+    buf.write("data", 36);
+    buf.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const val = t >= 0.65 && t <= 1.0 ? 0 : (t < 1.3 ? 0.55 : 0.22) * Math.sin(2 * Math.PI * 140 * t);
+      buf.writeInt16LE(Math.round(val * 32767), 44 + i * 2);
+    }
+
+    await page.goto("/voice-check", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: /Voice & pronunciation check/i })).toBeVisible();
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "test-hindi.wav",
+      mimeType: "audio/wav",
+      buffer: buf,
+    });
+
+    await page.getByRole("button", { name: /Analyze pronunciation & voice/i }).click();
+
+    // Real in-browser DSP pitch detection (~140 Hz) + flagged Nuqta words + save to My bank
+    await expect(page.getByText(/Pronunciation clarity/i)).toBeVisible();
+    await expect(page.getByText(/140(\.\d)? Hz|139(\.\d)? Hz|141(\.\d)? Hz/).first()).toBeVisible();
+    await expect(page.getByText(/Tap any word to replay/i)).toBeVisible();
+    await expect(page.getByText(/Nuqta contrast/i).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /Save to My bank/i }).click();
+    await expect(page.getByText(/Saved to My bank/i)).toBeVisible();
+
+    // Confirm saved words appear in My bank
+    await page.getByRole("link", { name: /Open My bank/i }).click();
+    await expect(page).toHaveURL(/\/vocab$/);
+    await expect(page.getByText(/Flagged in Voice Check/i)).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });

@@ -44,7 +44,8 @@ Docs: [Research & Architecture](docs/RESEARCH_AND_ARCHITECTURE.md) · [Content s
 ## Phase 2 — Secondary
 - ✅ Checkpoint re-ratings at Week 5 (~Day 30), Week 9 (~Day 60), Week 13 (~Day 90) (`Checkpoint.tsx` wired into `/app` and `estimateCurrentScores`)
 - ✅ Help/FAQ, About, Contact us, Privacy, Terms, Refund & Cancellation pages (required for Razorpay live review)
-- ⬜ Optional mic diagnostics (D1–E6)
+- ✅ Voice & Pronunciation Check (`/voice-check` + `analyzer/`): 100% free in-browser DSP acoustic analyzer (pitch/Kharaj floor, sustain, pauses, end-of-phrase volume drop) + self-hosted open-source FastAPI service (`Allosaurus` + `eSpeak-ng` + `panphon` + `praat-parselmouth`) ready for ₹0-upfront deployment on Hugging Face Spaces (Docker, 16 GB RAM free) or Modal ($30/mo free credit)
+- ⏸ Founder: Push `analyzer/` to a free Hugging Face Docker Space (or `modal deploy analyzer/modal_app.py`) and set `VITE_ANALYZER_URL` in `web/.env`
 - ⬜ Practice reminders (push notifications)
 - ⬜ Blog section
 - ⬜ Full Hindi UI translation
@@ -55,3 +56,4 @@ Docs: [Research & Architecture](docs/RESEARCH_AND_ARCHITECTURE.md) · [Content s
 - 2026-12-20 — Complete Phase 1, 1b, 1c, checkpoints & legal/help pages implemented; Supabase schema applied & hardened; 4 Razorpay Edge Functions deployed; PWA icons/SW/manifest + Cloudflare Worker config added; `test:engine`, `typecheck`, and production build (80 pre-rendered SEO URLs + sitemap + SPA fallback) verified.
 - 2026-12-20 — Added local third-party mocks (`VITE_MOCK_THIRD_PARTY=true` for Google Sign-In & interactive Mock Razorpay checkout), 10 Vitest integration tests, and 4 Playwright E2E test suites; verified full app running end-to-end and pushed to GitHub.
 - 2026-12-21 — Merged Actor (Stage & Screen) and Auditions/roles & live stage onboarding options; removed 3-option cap on focus areas (all 6 selectable); updated Free tier to 5–10 min/day for 2 weeks (15–60 min & 90-day course Pro); gated 71-exercise bank behind signed-in Pro + anti-crawl (`noindex`, `robots.txt`, removed from prerender/sitemap); updated & verified all 11 integration tests + 4 E2E suites.
+- 2026-12-21 — Implemented combined free-tier Pronunciation & Voice Check (`/voice-check` + `analyzer/`): in-browser Web Audio DSP (pitch/Kharaj floor, sustain, pauses, volume drop) + open-source FastAPI service (`Allosaurus` + `eSpeak-ng` + `panphon` + `praat-parselmouth`) with Hugging Face Spaces Docker + Modal free-tier deploy configs; verified with 5 Python unit tests, 13 Vitest integration tests, and 5 Playwright E2E tests.

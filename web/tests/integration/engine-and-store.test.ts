@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { cleanReferenceWords } from "~/lib/analyzer";
 import { FOCUS_AREAS, FREE_MAX_BUDGET_MIN, FREE_PROGRAM_WEEKS, GOALS, PROFESSIONS } from "~/lib/catalog";
+import { analyzePcm } from "~/lib/dsp";
 import { addDays, ymd } from "~/lib/dates";
 import { buildQuickRoutine, buildRoutine, buildWeekPlan, PHASE_ORDER } from "~/lib/engine";
 import { pacerFor, PACER_IDS } from "~/lib/pacer";
@@ -230,5 +232,34 @@ describe("Store Integration & Weekly Progression", () => {
     expect(stats.daysPracticed7).toBe(1);
     expect(stats.totalSessions).toBe(1);
     expect(stats.usualTime).toBeTruthy();
+  });
+});
+
+describe("Browser DSP Acoustic Metrics & Text Cleaner", () => {
+  it("extracts pitch (no octave halving), pauses, and end-of-phrase volume drop from PCM", () => {
+    const sr = 16000;
+    const dur = 1.6;
+    const samples = new Float32Array(sr * dur);
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / sr;
+      if (t >= 0.65 && t <= 1.0) {
+        samples[i] = 0;
+      } else {
+        const env = t < 1.3 ? 0.55 : 0.22;
+        samples[i] = env * Math.sin(2 * Math.PI * 140 * t);
+      }
+    }
+    const m = analyzePcm(samples, sr, 4);
+    expect(m.duration_sec).toBeCloseTo(1.6, 1);
+    expect(m.pitch_median_hz).toBeGreaterThan(134);
+    expect(m.pitch_median_hz).toBeLessThan(146);
+    expect(m.pause_count).toBeGreaterThanOrEqual(1);
+    expect(m.end_volume_drop_db).toBeLessThan(-2);
+    expect(m.longest_sustain_sec).toBeGreaterThan(0.5);
+  });
+
+  it("strips passage markdown cues while preserving Devanagari and English words", () => {
+    const words = cleanReferenceWords("*Chest* हमारे पास **समय** की / कमी // नहीं है।");
+    expect(words).toEqual(["हमारे", "पास", "समय", "की", "कमी", "नहीं", "है"]);
   });
 });

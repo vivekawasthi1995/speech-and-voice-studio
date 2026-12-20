@@ -22,8 +22,9 @@ export default function Privacy() {
       </section>
 
       <section className="card space-y-2">
-        <h2 className="font-bold text-ink-100">2. Microphone recordings</h2>
-        <p>Optional self-check recordings made inside the practice player stay strictly inside your browser memory and are <b>never uploaded</b> to our servers or shared with third parties.</p>
+        <h2 className="font-bold text-ink-100">2. Microphone recordings &amp; Voice Check</h2>
+        <p>Self-check recordings made inside the practice timer stay strictly in your browser memory and are <b>never uploaded</b>. In-browser acoustic measurements (pitch, sustain, volume) also run 100% locally on your device.</p>
+        <p>When you explicitly submit a 1–2 minute clip in the optional <b>Voice &amp; Pronunciation Check</b> tool, the audio is transmitted solely to our pronunciation analyzer to compute word-level phoneme scores and is deleted immediately after the response is returned — never permanently stored or used to train models.</p>
       </section>
 
       <section className="card space-y-2">

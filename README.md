@@ -36,7 +36,8 @@ npm run test:e2e          # Playwright mobile end-to-end tests
 ## Production Setup
 1. Set `VITE_MOCK_THIRD_PARTY=false` and configure Google OAuth in Supabase (`Authentication → Providers → Google`).
 2. Add Razorpay secrets (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID`, `RAZORPAY_WEBHOOK_SECRET`) to Supabase Edge Functions (`web/supabase/functions/`).
-3. Run `npm run build` in `web/` and deploy via Cloudflare Workers (`npx wrangler deploy`).
+3. Optional free-tier pronunciation server: deploy `analyzer/` to **Hugging Face Spaces** (Docker SDK, free 2 vCPU / 16 GB RAM) or **Modal** (`modal deploy analyzer/modal_app.py`, $30/mo free credit) and set `VITE_ANALYZER_URL` in `web/.env`. Acoustic metrics (pitch, sustain, volume drop) already run 100% locally in the browser at ₹0 cost.
+4. Run `npm run build` in `web/` and deploy via Cloudflare Workers (`npx wrangler deploy`).
 
 ## Docs
 - [Research & Architecture](docs/RESEARCH_AND_ARCHITECTURE.md)
