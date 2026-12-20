@@ -1,0 +1,33 @@
+import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
+
+export default [
+  // Public, pre-rendered (SEO)
+  layout("routes/public-layout.tsx", [
+    index("routes/home.tsx"),
+    route("pricing", "routes/pricing.tsx"),
+    route("exercises", "routes/exercises.tsx"),
+    route("exercises/:id", "routes/exercise-detail.tsx"),
+    route("help", "routes/help.tsx"),
+    route("about", "routes/about.tsx"),
+    route("contact", "routes/contact.tsx"),
+    route("privacy", "routes/legal.privacy.tsx"),
+    route("terms", "routes/legal.terms.tsx"),
+    route("refund-policy", "routes/legal.refund.tsx"),
+  ]),
+
+  // App (client-side SPA)
+  route("start", "routes/onboarding.tsx"),
+  route("auth/callback", "routes/auth-callback.tsx"),
+  route("practice", "routes/practice.tsx"),
+  layout("routes/app-layout.tsx", [
+    route("app", "routes/app-today.tsx"),
+    route("plan", "routes/plan.tsx"),
+    route("routines", "routes/routines.tsx"),
+    route("routines/:id", "routes/routine-edit.tsx"),
+    route("vocab", "routes/vocab.tsx"),
+    route("progress", "routes/progress.tsx"),
+    route("account", "routes/account.tsx"),
+  ]),
+
+  route("*", "routes/not-found.tsx"),
+] satisfies RouteConfig;

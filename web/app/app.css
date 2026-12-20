@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-deva: "Noto Sans Devanagari", "Inter", sans-serif;
+
+  --color-ink-950: #0b0a12;
+  --color-ink-900: #13111d;
+  --color-ink-800: #1c1929;
+  --color-ink-700: #2a2639;
+  --color-ink-600: #3b3650;
+  --color-ink-400: #8b85a3;
+  --color-ink-300: #b4afc8;
+  --color-ink-100: #ece9f5;
+
+  --color-saffron-300: #ffd08a;
+  --color-saffron-400: #ffb547;
+  --color-saffron-500: #f59e0b;
+  --color-saffron-600: #d97706;
+
+  --color-lotus-400: #f472b6;
+  --color-teal-glow: #2dd4bf;
+}
+
+html,
+body {
+  @apply bg-ink-950 text-ink-100 antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+.deva {
+  font-family: var(--font-deva);
+}
+
+@utility card {
+  @apply rounded-2xl border border-ink-700/70 bg-ink-900/80 p-4;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-saffron-500 px-4 py-3 text-sm font-semibold text-ink-950 transition hover:bg-saffron-400 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-600 bg-ink-800/60 px-4 py-3 text-sm font-semibold text-ink-100 transition hover:bg-ink-700 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-quiet {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-300 transition hover:text-ink-100;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-ink-600 px-3 py-1 text-xs text-ink-300;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-ink-600 bg-ink-800 px-3 py-2.5 text-ink-100 placeholder:text-ink-400 focus:border-saffron-500 focus:outline-none;
+}
+
+@utility option {
+  @apply w-full rounded-2xl border border-ink-700 bg-ink-900 p-4 text-left transition hover:border-ink-600;
+  &[aria-pressed="true"] {
+    @apply border-saffron-500 bg-saffron-500/10;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+input[type="range"] {
+  accent-color: var(--color-saffron-500);
+}

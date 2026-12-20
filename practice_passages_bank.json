@@ -1,0 +1,182 @@
+{
+  "metadata": {
+    "name": "Voice & Speech Formatted Practice Passages Bank (Hindi P0 / English P1)",
+    "version": "1.0.0",
+    "created_date": "2026-12-20",
+    "formatting_legend": {
+      "**bold**": "Operative word or primary stressed word (pitch lift/curve + slight vowel lengthening, never shouting)",
+      "*italic*": "Delivery direction, emotional subtext, or vocal register cue",
+      "/": "1-beat silent Viram / Caesura pause (micro-refill or thought pivot)",
+      "//": "2-beat silent dramatic pause (full relaxed diaphragmatic refill)"
+    }
+  },
+  "passages": [
+    {
+      "passage_id": "PAS-HI-OP-01",
+      "language": "Hindi (P0)",
+      "target_exercise_ids": ["PRO-01", "PRO-05", "PIT-03"],
+      "skill_focus": "Operative Words & Persuasive Emphasis (बलाघात व मुख्य शब्द)",
+      "difficulty": "Beginner",
+      "duration_sec": 45,
+      "delivery_cue": "*Grounded chest register (Uras). Keep non-bold words light and flowing; land subtle pitch curve and crisp consonant release on **bold** words.*",
+      "text_devanagari": "हमारे पास **समय** की कमी नहीं है, / हमारे पास **स्पष्टता** की कमी है। // जब आप मंच पर **खड़े** होते हैं, / तो दर्शक आपके **शब्द** ही नहीं सुनते— / वे आपका **विश्वास** महसूस करते हैं। // इसलिए आज **तेज़** नहीं, / **सटीक** बोलिए।",
+      "text_romanized": "Humaare paas **samay** ki kami nahin hai, / humaare paas **spashtata** ki kami hai. // Jab aap manch par **khade** hote hain, / to darshak aapke **shabd** hi nahin sunte— / ve aapka **vishwaas** mehsoos karte hain. // Isliye aaj **tez** nahin, / **sateek** boliye.",
+      "operative_words": ["समय", "स्पष्टता", "खड़े", "शब्द", "विश्वास", "तेज़", "सटीक"]
+    },
+    {
+      "passage_id": "PAS-HI-OP-02",
+      "language": "Hindi (P0)",
+      "target_exercise_ids": ["PRO-05", "PRO-02", "STM-07"],
+      "skill_focus": "Operative Words & Clause Tension/Closure (साकांक्ष-निराकांक्ष)",
+      "difficulty": "Intermediate",
+      "duration_sec": 60,
+      "delivery_cue": "*Hold rising expectancy (Sakanksha) before every '/', pause silently, then land grounded low closure (Nirakanksha) on the final **bold** verb/noun.*",
+      "text_devanagari": "यदि आप केवल **भीड़** का हिस्सा बने रहना चाहते हैं, / तो **चुप** रहिए। // लेकिन यदि आप चाहते हैं कि आपकी **एक** बात पूरे सभागार की दिशा **बदल** दे, / तो पहले अपनी **साँस** को शांत कीजिए, / अपने **स्वर** को गहरा कीजिए, / और फिर **निडर** होकर बोलिए।",
+      "text_romanized": "Yadi aap keval **bheed** ka hissa bane rehna chahte hain, / to **chup** rahiye. // Lekin yadi aap chahte hain ki aapki **ek** baat poore sabhagar ki disha **badal** de, / to pehle apni **saans** ko shaant kijiye, / apne **swar** ko gehra kijiye, / aur phir **nidar** hokar boliye.",
+      "operative_words": ["भीड़", "चुप", "एक", "बदल", "साँस", "स्वर", "निडर"]
+    },
+    {
+      "passage_id": "PAS-HI-3TONE-01",
+      "language": "Hindi (P0)",
+      "target_exercise_ids": ["PRO-01", "PRO-04", "PIT-04"],
+      "skill_focus": "3-Way Emotional Subtext Shift (Assertive / Accusatory / Suspicious)",
+      "difficulty": "Intermediate",
+      "duration_sec": 75,
+      "delivery_cue": "*Speak the EXACT same Hindi sentence three ways without shouting—change only breath weight, pause placement, pitch floor, and the **bold** stress target.*",
+      "base_sentence_devanagari": "तुमने कल रात उस कमरे की चाबी मेज़ पर रख दी थी।",
+      "base_sentence_romanized": "Tumne kal raat us kamre ki chaabi mez par rakh di thi.",
+      "variations": [
+        {
+          "tone": "1. Assertive / Grounded (दृढ़ एवं शांत)",
+          "cue": "*Low chest register (Gambhira), even tempo, firm downward landing at the end.*",
+          "formatted_devanagari": "तुमने कल रात उस कमरे की चाबी **मेज़** पर **रख दी थी**।",
+          "formatted_romanized": "Tumne kal raat us kamre ki chaabi **mez** par **rakh di thi**."
+        },
+        {
+          "tone": "2. Accusatory / Confrontational (आरोपात्मक)",
+          "cue": "*Crisp forward consonant attack on **तुमने** and **उस**, slightly sharper mid-pitch, tight micro-pause before **चाबी**.*",
+          "formatted_devanagari": "**तुमने** कल रात / **उस** कमरे की **चाबी** मेज़ पर रख दी थी!",
+          "formatted_romanized": "**Tumne** kal raat / **us** kamre ki **chaabi** mez par rakh di thi!"
+        },
+        {
+          "tone": "3. Suspicious / Questioning (संदेहास्पद)",
+          "cue": "*Slower tempo, breathy low-mid start, subtle lingering pause before **मेज़ पर**, slight unresolved rise on **रख दी थी?**.*",
+          "formatted_devanagari": "तुमने... *कल रात* / उस कमरे की चाबी... **मेज़** पर **रख दी थी**?",
+          "formatted_romanized": "Tumne... *kal raat* / us kamre ki chaabi... **mez** par **rakh di thi**?"
+        }
+      ]
+    },
+    {
+      "passage_id": "PAS-HI-3TONE-02",
+      "language": "Hindi (P0)",
+      "target_exercise_ids": ["PRO-04", "PRO-01", "PIT-04"],
+      "skill_focus": "3-Way Subtext Shift — Corporate / Dramatic Dialogue",
+      "difficulty": "Advanced",
+      "duration_sec": 75,
+      "delivery_cue": "*Maintain zero throat squeeze across all three readings; let breath support and **bold** word choice carry the entire shift in meaning.*",
+      "base_sentence_devanagari": "मुझे पूरा भरोसा है कि यह फ़ैसला तुम्हारा ही था।",
+      "base_sentence_romanized": "Mujhe poora bharosa hai ki yah faisla tumhara hi tha.",
+      "variations": [
+        {
+          "tone": "1. Assertive / Respectful (विश्वासपूर्ण व दृढ़)",
+          "cue": "*Warm sternum resonance, steady pace, gentle lift on **पूरा भरोसा**.*",
+          "formatted_devanagari": "मुझे **पूरा भरोसा** है / कि यह फ़ैसला **तुम्हारा** ही था।",
+          "formatted_romanized": "Mujhe **poora bharosa** hai / ki yah faisla **tumhara** hi tha."
+        },
+        {
+          "tone": "2. Accusatory / Sharp (दोषारोपण)",
+          "cue": "*Cold, clipped consonants on **फ़ैसला** and **तुम्हारा ही**, zero warmth, hard downward period.*",
+          "formatted_devanagari": "मुझे पूरा भरोसा है कि यह **फ़ैसला** / **तुम्हारा ही** था!",
+          "formatted_romanized": "Mujhe poora bharosa hai ki yah **faisla** / **tumhara hi** tha!"
+        },
+        {
+          "tone": "3. Suspicious / Ironic (व्यंग्य व संदेह)",
+          "cue": "*Elongate **पूरा** slightly with a subtle ironic pause before **तुम्हारा ही था?**.*",
+          "formatted_devanagari": "मुझे *पूरा* भरोसा है... / कि यह फ़ैसला... **तुम्हारा** ही था?",
+          "formatted_romanized": "Mujhe *poora* bharosa hai... / ki yah faisla... **tumhara** hi tha?"
+        }
+      ]
+    },
+    {
+      "passage_id": "PAS-EN-OP-01",
+      "language": "English (P1)",
+      "target_exercise_ids": ["PRO-05", "PRO-07", "STM-08"],
+      "skill_focus": "Operative Words & Keynote Pausing (Rodenburg / Berry)",
+      "difficulty": "Beginner",
+      "duration_sec": 50,
+      "delivery_cue": "*Speak to the back row without raising volume. Float lightly over connector words and land clean pitch + consonant energy on **bold** words.*",
+      "text_english": "Most speakers think **volume** creates authority. // It does **not**. // **Clarity** creates authority. / **Pacing** creates authority. // When you **trust** a silent pause for **one** full second, / the entire room **leans** in to hear your **next** word.",
+      "operative_words": ["volume", "not", "Clarity", "Pacing", "trust", "one", "leans", "next"]
+    },
+    {
+      "passage_id": "PAS-EN-3TONE-01",
+      "language": "English (P1)",
+      "target_exercise_ids": ["PRO-06", "PRO-05", "PRO-09"],
+      "skill_focus": "3-Way Subtext Shift (Assertive / Accusatory / Suspicious)",
+      "difficulty": "Intermediate",
+      "duration_sec": 60,
+      "delivery_cue": "*Keep the words identical; shift only the **bold** stress word, micro-pauses, and pitch contour.*",
+      "base_sentence_english": "You knew the contract was changed before we signed it.",
+      "variations": [
+        {
+          "tone": "1. Assertive / Matter-of-Fact",
+          "cue": "*Calm low-mid chest voice, steady pace, clean downward inflection at 'signed it'.*",
+          "formatted_english": "You **knew** the contract was changed / before we **signed** it."
+        },
+        {
+          "tone": "2. Accusatory / Direct",
+          "cue": "*Crisp plosive attack on **You**, **changed**, and **before**; firm forward breath.*",
+          "formatted_english": "**You** knew the contract was **changed** / **before** we signed it!"
+        },
+        {
+          "tone": "3. Suspicious / Probing",
+          "cue": "*Slower, quieter, lingering pause before **changed**, subtle inquisitive lift on **before**.*",
+          "formatted_english": "*You* knew... the contract was **changed** / **before** we signed it?"
+        }
+      ]
+    },
+    {
+      "passage_id": "PAS-HI-CLARITY-01",
+      "language": "Hindi (P0)",
+      "target_exercise_ids": ["ART-01", "ART-02", "ART-03", "ART-04", "ART-05", "ART-10"],
+      "skill_focus": "Master Hindi Phonology (Nuqta + Retroflex + Mahaprana + Sibilants + Conjuncts)",
+      "difficulty": "Intermediate",
+      "duration_sec": 60,
+      "delivery_cue": "*Pass 1 at 60% speed exaggerating every **bold** target sound (क़/ख़/ग़/ज़/फ़, ट/ड़/ठ, श/ष/स, क्ष/त्र/ज्ञ/श्र). Pass 2 at crisp natural broadcast pace.*",
+      "text_devanagari": "**क़ानून** और **फ़ैसले** के इस **ख़ास** मोड़ पर, / **ज़िम्मेदार** वक्ता को **शुद्ध** **संस्कृत** **शब्दों**, **स्पष्ट** **शीर्षकों** और **ग़ज़ल** की नज़ाकत— / दोनों का **फ़र्क़** समझना पड़ता है। // **परिश्रम** और **प्रयत्न** से **त** और **ट**, / **द** और **ड**, / तथा **फन** और **फ़न** का भेद **बिल्कुल** साफ़ हो जाता है।",
+      "text_romanized": "**Qānūn** aur **faisle** ke is **xās** moṛ par, / **zimmedār** vaktā ko **shuddh** **sanskrit** **shabdon**, **spaṣṭ** **shīrṣakon** aur **ġazal** kī nazākat— / donon kā **farq** samajhnā paṛtā hai. // **Pariśram** aur **prayatna** se **ta** aur **ṭa**, / **da** aur **ḍa**, / tathā **phan** aur **fan** kā bhed **bilkul** sāf ho jātā hai."
+    },
+    {
+      "passage_id": "PAS-HI-BREATH-01",
+      "language": "Hindi (P0)",
+      "target_exercise_ids": ["BRTH-02", "BRTH-03", "BRTH-04"],
+      "skill_focus": "Long-Sentence Single-Breath Sustain & SOV Final-Verb Landing",
+      "difficulty": "Intermediate",
+      "duration_sec": 60,
+      "delivery_cue": "*Take ONE silent low-rib breath before each block. Do not dump air on the first 5 words; save 30% lung reserve to land the final **bold** Hindi verb cleanly.*",
+      "text_devanagari": "[1 Silent Rib Breath] जब कोई कलाकार बिना घबराए, अपनी साँस को नाभि और पसलियों में संभालकर, प्रत्येक व्यंजन को स्पष्ट और प्रत्येक स्वर को खुला रखते हुए मंच के अंतिम कोने तक संवाद पहुँचाता है, तो श्रोता बिना किसी प्रयास के उसके साथ **जुड़ जाते हैं**। // [1 Silent Rib Breath] निरंतर अभ्यास, धैर्य और संतुलित श्वास ही वह शक्ति है जो एक साधारण आवाज़ को साठ मिनट के प्रभावशाली प्रदर्शन में **बदल देती है**।",
+      "text_romanized": "[1 Silent Rib Breath] Jab koi kalakaar bina ghabraaye, apni saans ko naabhi aur pasliyon mein sambhaalkar, pratyek vyanjan ko spasht aur pratyek swar ko khula rakhte hue manch ke antim kone tak samvaad pahunchata hai, to shrota bina kisi prayaas ke uske saath **jud jaate hain**. // [1 Silent Rib Breath] Nirantar abhyaas, dhairya aur santulit shwaas hi vah shakti hai jo ek saadhaaran aawaaz ko saath minute ke prabhaavshaali pradarshan mein **badal deti hai**."
+    },
+    {
+      "passage_id": "PAS-EN-BREATH-01",
+      "language": "English (P1)",
+      "target_exercise_ids": ["BRTH-08", "BRTH-05", "STM-03"],
+      "skill_focus": "40-Word Single-Arc Long-Sentence Sustain",
+      "difficulty": "Advanced",
+      "duration_sec": 50,
+      "delivery_cue": "*Keep lower ribs buoyed (Fitzmaurice Restructuring). Ride lightly through the middle parenthetical clauses and deliver maximum clarity on the final **bold** 5 words.*",
+      "text_english": "[1 Silent Rib Breath] Whether you are holding a silent theatre alone for sixty minutes—or guiding three hundred executives through a complex strategy without a single vocal crack—your endurance depends on trusting one calm, unhurried breath to carry **every single thought right home**."
+    },
+    {
+      "passage_id": "PAS-HI-STAGE-01",
+      "language": "Hindi (P0)",
+      "target_exercise_ids": ["STM-05", "STM-06", "STM-07", "STM-08"],
+      "skill_focus": "3-Distance Projection & Dipana/Prasamana Intensity Pyramid",
+      "difficulty": "Advanced",
+      "duration_sec": 75,
+      "delivery_cue": "*Rung 1 (3/10, 2 ft Uras): intimate chest warmth. Rung 2 (6/10, 15 ft Kantha): clear room carry. Rung 3 (8/10, 50 ft Shiras): open-vowel ring without chin-lift. Rung 4 (4/10, Prasamana): immediate calm recovery.*",
+      "text_devanagari": "*[3/10 — 2 ft Uras]* सुनो, आज का दिन साधारण नहीं है। / *[6/10 — 15 ft Kantha]* हमने वर्षों तक **प्रतीक्षा** की है, हर **चुनौती** का सामना किया है। / *[8/10 — 50 ft Shiras]* अब **पीछे** मुड़ने का कोई रास्ता नहीं—आज हमारा हर **शब्द** इस पूरे सभागार में **गूँजेगा**! // *[4/10 — Calm Recovery]* इसलिए शांत हो जाइए... / और **शुरू** कीजिए।",
+      "text_romanized": "*[3/10 — 2 ft Uras]* Suno, aaj ka din saadhaaran nahin hai. / *[6/10 — 15 ft Kantha]* Humne varshon tak **pratiksha** ki hai, har **chunauti** ka saamna kiya hai. / *[8/10 — 50 ft Shiras]* Ab **peeche** mudne ka koi raasta nahin—aaj humaara har **shabd** is poore sabhagar mein **goonjega**! // *[4/10 — Calm Recovery]* Isliye shaant ho jaaiye... / aur **shuru** kijiye."
+    }
+  ]
+}
