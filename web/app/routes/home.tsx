@@ -25,7 +25,7 @@ const FAQ = [
   },
   {
     q: "Do I need to sign up?",
-    a: "No. The quick 5- and 7-minute warm-ups are free without an account. Sign in with Google to save your progress, and go Pro (₹79/month) for your personalised 90-day plan.",
+    a: "No. The quick 5-minute warm-up and your 2-week 5–10 min starter routine are free. Sign in with Google to save your progress across devices, and go Pro (₹79/month) for 15–60 min routines, the full 90-day program and the 71-exercise bank.",
   },
   {
     q: "Can I make my own routine, like a 3-minute pre-audition drill?",

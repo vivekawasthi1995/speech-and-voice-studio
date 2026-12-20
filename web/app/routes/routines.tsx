@@ -55,7 +55,7 @@ export default function Routines() {
   const customRoutines = useStore((s) => s.customRoutines);
   const saveRoutine = useStore((s) => s.saveRoutine);
   const deleteRoutine = useStore((s) => s.deleteRoutine);
-  const { pro } = useAccess();
+  const { signedIn, pro } = useAccess();
 
   const atFreeLimit = !pro && customRoutines.length >= 1;
 
@@ -70,16 +70,23 @@ export default function Routines() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-end justify-between">
+      <div className="flex items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">My routines</h1>
           <p className="text-sm text-ink-400">Build daily, long-session, or 3-min audition drills.</p>
         </div>
-        {!atFreeLimit && (
-          <Link to="/routines/new" className="btn-primary py-2 text-xs">
-            <IconPlus width={16} height={16} /> New
-          </Link>
-        )}
+        <div className="flex items-center gap-1.5">
+          {signedIn && pro && (
+            <Link to="/exercises" className="btn-ghost py-2 text-xs">
+              71 drills
+            </Link>
+          )}
+          {!atFreeLimit && (
+            <Link to="/routines/new" className="btn-primary py-2 text-xs">
+              <IconPlus width={16} height={16} /> New
+            </Link>
+          )}
+        </div>
       </div>
 
       {customRoutines.length === 0 ? (

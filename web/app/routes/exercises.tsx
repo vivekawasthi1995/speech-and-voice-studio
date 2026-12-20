@@ -1,20 +1,19 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/exercises";
+import { UpgradeCard, useAccess } from "~/components/Access";
 import { BOTTLENECKS, PHASE_LABELS } from "~/lib/catalog";
 import { EXERCISES } from "~/lib/data";
-import { SITE, seo } from "~/lib/site";
 
 export function meta({}: Route.MetaArgs) {
-  return seo({
-    title: "Voice & Speech Exercise Library (71 Hindi + English Drills)",
-    description:
-      "Browse 71 structured voice and speech exercises for actors, voice-over artists and speakers: Nadi Shodhana, Kharaj bass, Hindi nuqta & articulation, breath sustain, SOVT and stage projection.",
-    path: "/exercises",
-  });
+  return [
+    { title: "Exercise Bank (Pro) | Speech & Voice Studio" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
 }
 
 export default function ExercisesLibrary() {
+  const { signedIn, pro } = useAccess();
   const [search, setSearch] = useState("");
   const [bottleneck, setBottleneck] = useState("all");
   const [language, setLanguage] = useState("all");
@@ -22,6 +21,7 @@ export default function ExercisesLibrary() {
   const [phase, setPhase] = useState("all");
 
   const filtered = useMemo(() => {
+    if (!signedIn || !pro) return [];
     const q = search.trim().toLowerCase();
     return EXERCISES.filter((e) => {
       if (bottleneck !== "all" && e.primary_bottleneck !== bottleneck) return false;
@@ -36,88 +36,88 @@ export default function ExercisesLibrary() {
         e.primary_bottleneck.toLowerCase().includes(q)
       );
     });
-  }, [search, bottleneck, language, difficulty, phase]);
+  }, [signedIn, pro, search, bottleneck, language, difficulty, phase]);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: `${SITE.name} — Voice & Speech Exercise Library`,
-    numberOfItems: EXERCISES.length,
-    itemListElement: EXERCISES.map((e, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: e.name,
-      url: `${SITE.url}/exercises/${e.id.toLowerCase()}`,
-    })),
-  };
+  if (!signedIn || !pro) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold">Exercise bank</h1>
+          <p className="mt-1 text-sm text-ink-400">Members-only library of all 71 voice &amp; speech drills.</p>
+        </div>
+        <UpgradeCard
+          reason={
+            signedIn
+              ? "Browsing the full 71-exercise bank is exclusive to Pro members so you can study techniques and build custom routines."
+              : "Sign in and subscribe to Pro to browse the full 71-exercise bank and add any drill to your custom routines."
+          }
+        />
+        <Link to="/routines" className="btn-quiet w-full text-xs">← Back to routines</Link>
+      </div>
+    );
+  }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex items-end justify-between gap-2">
         <div>
-          <span className="chip border-saffron-500/40 text-saffron-300">{EXERCISES.length} source-verified drills</span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Voice &amp; Speech Exercise Library</h1>
-          <p className="mt-2 max-w-2xl text-sm text-ink-300">
-            Bilingual Hindi (P0) &amp; English (P1) exercises organised across 7 physiological phases — from tension release and pranayama to articulation, prosody and vocal cooldown.
-          </p>
+          <span className="chip border-teal-glow/40 text-teal-glow">Pro library · {EXERCISES.length} drills</span>
+          <h1 className="mt-2 text-2xl font-bold">Exercise bank</h1>
+          <p className="mt-0.5 text-xs text-ink-400">Browse all 71 Hindi &amp; English drills or add them to a custom routine.</p>
         </div>
-        <Link to="/start" className="btn-primary">Build my routine</Link>
+        <Link to="/routines/new" className="btn-primary shrink-0 py-2 text-xs">+ Routine</Link>
       </div>
 
       {/* Filters */}
-      <div className="card mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="card space-y-2">
         <input
-          className="input py-2 text-sm lg:col-span-2"
+          className="input py-2 text-sm"
           placeholder="Search exercise, Hindi name, or ID…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select className="input py-2 text-sm" value={bottleneck} onChange={(e) => setBottleneck(e.target.value)} aria-label="Filter by focus">
-          <option value="all">All focus areas</option>
-          {BOTTLENECKS.map((b) => <option key={b} value={b}>{b}</option>)}
-        </select>
-        <select className="input py-2 text-sm" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Filter by language">
-          <option value="all">All languages</option>
-          <option value="Hindi (P0)">Hindi (P0)</option>
-          <option value="English (P1)">English (P1)</option>
-          <option value="Both (P0/P1)">Both (P0/P1)</option>
-        </select>
-        <div className="flex gap-2">
-          <select className="input py-2 text-sm" value={difficulty} onChange={(e) => setDifficulty(e.target.value)} aria-label="Filter by level">
+        <div className="grid grid-cols-2 gap-2">
+          <select className="input py-2 text-xs" value={bottleneck} onChange={(e) => setBottleneck(e.target.value)} aria-label="Filter by focus">
+            <option value="all">All focus areas</option>
+            {BOTTLENECKS.map((b) => <option key={b} value={b}>{b}</option>)}
+          </select>
+          <select className="input py-2 text-xs" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Filter by language">
+            <option value="all">All languages</option>
+            <option value="Hindi (P0)">Hindi (P0)</option>
+            <option value="English (P1)">English (P1)</option>
+            <option value="Both (P0/P1)">Both (P0/P1)</option>
+          </select>
+          <select className="input py-2 text-xs" value={difficulty} onChange={(e) => setDifficulty(e.target.value)} aria-label="Filter by level">
             <option value="all">All levels</option>
             <option value="Beginner">Beginner</option>
             <option value="Intermediate">Intermediate</option>
             <option value="Advanced">Advanced</option>
           </select>
-          <select className="input py-2 text-sm" value={phase} onChange={(e) => setPhase(e.target.value)} aria-label="Filter by phase">
+          <select className="input py-2 text-xs" value={phase} onChange={(e) => setPhase(e.target.value)} aria-label="Filter by phase">
             <option value="all">All phases</option>
             {Object.entries(PHASE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-ink-400">Showing {filtered.length} of {EXERCISES.length} exercises</p>
+      <p className="text-xs text-ink-400">Showing {filtered.length} of {EXERCISES.length} exercises</p>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="space-y-2.5">
         {filtered.map((ex) => (
-          <Link key={ex.id} to={`/exercises/${ex.id.toLowerCase()}`} className="card flex flex-col justify-between transition hover:border-saffron-500/50">
-            <div>
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-mono font-bold text-saffron-300">{ex.id}</span>
-                <span className="chip">{ex.difficulty}</span>
-              </div>
-              <h2 className="mt-2 font-bold leading-snug">{ex.name}</h2>
-              <div className="deva mt-0.5 text-sm text-ink-400">{ex.hindi_name}</div>
-              <p className="mt-2 text-xs text-ink-300">{ex.primary_bottleneck}</p>
+          <Link key={ex.id} to={`/exercises/${ex.id.toLowerCase()}`} className="card block transition hover:border-saffron-500/50">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-mono font-bold text-saffron-300">{ex.id}</span>
+              <span className="chip">{ex.difficulty}</span>
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ink-800 pt-2 text-[11px] text-ink-400">
+            <h2 className="mt-1.5 font-bold leading-snug">{ex.name}</h2>
+            <div className="deva mt-0.5 text-sm text-ink-400">{ex.hindi_name}</div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-ink-800 pt-2 text-[11px] text-ink-400">
               <span>{PHASE_LABELS[ex.routine_phase] ?? ex.routine_phase} · {ex.recommended_duration_min} min</span>
               <span>{ex.language_priority}</span>
             </div>
           </Link>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

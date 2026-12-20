@@ -84,10 +84,10 @@ export function UpgradeCard({ reason }: { reason?: string }) {
       <h3 className="mt-2 text-lg font-bold">Unlock your full 90-day program</h3>
       {reason && <p className="mt-1 text-sm text-ink-300">{reason}</p>}
       <ul className="mt-3 space-y-1 text-sm text-ink-300">
-        <li>✓ Personalised routine that progresses every week</li>
-        <li>✓ Unlimited custom routines & audition drills</li>
-        <li>✓ Your own word, tongue-twister & passage bank</li>
-        <li>✓ Full progress analytics & level tracking</li>
+        <li>✓ 15–60 min daily routines &amp; full 90-day progression</li>
+        <li>✓ Full 71-exercise bank for custom routines</li>
+        <li>✓ Unlimited custom routines &amp; audition drills</li>
+        <li>✓ Unlimited Hindi &amp; English word, twister &amp; passage bank</li>
       </ul>
       <div className="mt-4">
         {signedIn ? (

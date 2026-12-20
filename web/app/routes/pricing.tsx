@@ -7,18 +7,18 @@ export function meta({}: Route.MetaArgs) {
   return seo({
     title: `Pricing — ₹${SITE.priceInr}/month`,
     description:
-      "Free 5- and 7-minute voice warm-ups with zero sign-up. Upgrade to Pro for ₹79/month to unlock your personalised 90-day program, unlimited custom routines, and Hindi/English word bank.",
+      "Free 5-minute voice warm-up with zero sign-up plus a free 2-week 5–10 min starter routine. Upgrade to Pro for ₹79/month for 15–60 min routines, full 90-day progression, 71-exercise bank, and unlimited custom drills.",
     path: "/pricing",
   });
 }
 
 const FEATURES: [string, string, string][] = [
-  ["5-min & 7-min Quick Warm-ups", "✓", "✓"],
+  ["5-min Quick Warm-up (no sign-up)", "✓", "✓"],
   ["Guided timer + breath pacer", "✓", "✓"],
-  ["71-exercise bilingual library", "✓", "✓"],
   ["Cloud streak & calendar sync (with Google sign-in)", "✓", "✓"],
-  ["Personalised 90-day program", "Week 1 preview", "All 13 weeks + Maintenance"],
-  ["Weekly progressive difficulty & ratios", "Week 1", "Auto-progression"],
+  ["Personalised daily duration", "5–10 min", "5–60 min"],
+  ["Personalised progressive program", "First 2 weeks", "Full 90 days + Maintenance"],
+  ["Browse full 71-exercise bank", "—", "✓ Full access"],
   ["Custom routines & audition drills", "1 routine", "Unlimited"],
   ["Personal words, twisters & passages bank", "5 items", "Unlimited"],
 ];
@@ -57,9 +57,9 @@ export default function Pricing() {
             <div className="mt-2 text-4xl font-extrabold">₹0</div>
             <p className="mt-1 text-sm text-ink-400">Forever free, no card required.</p>
             <ul className="mt-5 space-y-2 text-sm text-ink-300">
-              <li>✓ 5-min &amp; 7-min Quick Warm-ups</li>
+              <li>✓ Free 5-min Quick Warm-up (no sign-up)</li>
               <li>✓ Breath pacer &amp; countdown timers</li>
-              <li>✓ Week 1 preview of your custom plan</li>
+              <li>✓ 2-week personalised starter (5–10 min/day)</li>
               <li>✓ 1 custom routine &amp; 5 target words</li>
               <li>✓ Save progress free with Google sign-in</li>
             </ul>

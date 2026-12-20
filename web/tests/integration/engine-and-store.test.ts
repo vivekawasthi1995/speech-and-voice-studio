@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { FOCUS_AREAS, FREE_MAX_BUDGET_MIN, FREE_PROGRAM_WEEKS, GOALS, PROFESSIONS } from "~/lib/catalog";
 import { addDays, ymd } from "~/lib/dates";
 import { buildQuickRoutine, buildRoutine, buildWeekPlan, PHASE_ORDER } from "~/lib/engine";
 import { pacerFor, PACER_IDS } from "~/lib/pacer";
@@ -10,10 +11,10 @@ import { EXERCISES, PASSAGES, SAFETY_RULES } from "~/lib/data";
 import { dueCheckpoint } from "~/components/Checkpoint";
 
 const baseProfile: Profile = {
-  profession: "stage_actor",
-  goal: "stage",
-  focusAreas: ["clarity", "deep", "breath"],
-  ratings: { clarity: 3, deep: 4, breath: 5 },
+  profession: "actor",
+  goal: "audition",
+  focusAreas: FOCUS_AREAS.map((f) => f.key), // all 6 focus areas
+  ratings: { clarity: 3, deep: 4, pitch: 5, breath: 5, expression: 4, stamina: 6 },
   language: "hindi",
   minutesPerDay: 20,
   daysPerWeek: 6,
@@ -35,6 +36,15 @@ describe("Exercise & Passage Banks", () => {
       expect(["Beginner", "Intermediate", "Advanced"]).toContain(ex.difficulty);
       expect(ex.target_professions.length).toBeGreaterThan(0);
     }
+  });
+
+  it("exposes merged actor/goal onboarding options and 2-week 5-10 min free limits", () => {
+    expect(PROFESSIONS.map((p) => p.key)).toContain("actor");
+    expect(PROFESSIONS.map((p) => p.key)).not.toContain("stage_actor");
+    expect(PROFESSIONS.map((p) => p.key)).not.toContain("screen_actor");
+    expect(GOALS.map((g) => g.key)).toEqual(["audition", "talks", "content", "confidence"]);
+    expect(FREE_PROGRAM_WEEKS).toBe(2);
+    expect(FREE_MAX_BUDGET_MIN).toBe(10);
   });
 
   it("provides valid breath pacer cycles for all registered pacer drills", () => {
@@ -109,7 +119,7 @@ describe("Improvement & Grading Model", () => {
 
   it("re-anchors current score estimate on checkpoints and actual logged practice", () => {
     const f = forecast(baseProfile);
-    expect(f).toHaveLength(3);
+    expect(f).toHaveLength(6);
     expect(f[0].firstWeekGain).toBeGreaterThan(0);
 
     const est = estimateCurrentScores(

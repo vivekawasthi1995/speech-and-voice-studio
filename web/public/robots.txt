@@ -1,5 +1,13 @@
 User-agent: *
 Allow: /
 Disallow: /auth/
+Disallow: /exercises
+Disallow: /exercises/
+Disallow: /app
+Disallow: /plan
+Disallow: /routines
+Disallow: /vocab
+Disallow: /progress
+Disallow: /account
 
 Sitemap: https://voicestudio.example.com/sitemap.xml

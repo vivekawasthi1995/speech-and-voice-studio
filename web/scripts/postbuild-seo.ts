@@ -11,15 +11,10 @@ if (!process.env.VITE_SITE_URL && existsSync(envPath)) {
   if (m?.[1]?.trim()) siteUrl = m[1].trim().replace(/\/$/, "");
 }
 
-const bank = JSON.parse(readFileSync(resolve(root, "app/data/exercises.json"), "utf8")) as {
-  exercises: { id: string }[];
-};
-
+// Only public marketing & legal routes are indexed; /exercises is private (Pro-only) and excluded.
 const staticPaths = [
   "/",
   "/pricing",
-  "/exercises",
-  ...bank.exercises.map((e) => `/exercises/${e.id.toLowerCase()}`),
   "/help",
   "/about",
   "/contact",
@@ -35,14 +30,29 @@ ${staticPaths
   .map(
     (p) =>
       `  <url><loc>${siteUrl}${p}</loc><lastmod>${today}</lastmod><changefreq>${
-        p === "/" || p === "/exercises" ? "weekly" : "monthly"
+        p === "/" ? "weekly" : "monthly"
       }</changefreq></url>`,
   )
   .join("\n")}
 </urlset>
 `;
 
+const robots = `User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /exercises
+Disallow: /exercises/
+Disallow: /app
+Disallow: /plan
+Disallow: /routines
+Disallow: /vocab
+Disallow: /progress
+Disallow: /account
+
+Sitemap: ${siteUrl}/sitemap.xml
+`;
+
 writeFileSync(resolve(outDir, "sitemap.xml"), xml, "utf8");
-writeFileSync(resolve(outDir, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /auth/\n\nSitemap: ${siteUrl}/sitemap.xml\n`, "utf8");
+writeFileSync(resolve(outDir, "robots.txt"), robots, "utf8");
 writeFileSync(resolve(outDir, "_redirects"), "/* /__spa-fallback.html 200\n", "utf8");
 console.log(`[postbuild-seo] Wrote sitemap.xml (${staticPaths.length} URLs), robots.txt, and _redirects`);

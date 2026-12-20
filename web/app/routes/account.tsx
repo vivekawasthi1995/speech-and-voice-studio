@@ -195,7 +195,7 @@ export default function Account() {
 
       {/* Links */}
       <div className="card flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-400">
-        <Link to="/exercises" className="hover:text-ink-200">Exercise library</Link>
+        {signedIn && pro && <Link to="/exercises" className="font-semibold text-saffron-300 hover:underline">Exercise bank (71 drills)</Link>}
         <Link to="/help" className="hover:text-ink-200">Help &amp; FAQ</Link>
         <Link to="/contact" className="hover:text-ink-200">Contact us</Link>
         <Link to="/privacy" className="hover:text-ink-200">Privacy</Link>

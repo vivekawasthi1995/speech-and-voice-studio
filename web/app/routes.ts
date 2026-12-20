@@ -5,8 +5,6 @@ export default [
   layout("routes/public-layout.tsx", [
     index("routes/home.tsx"),
     route("pricing", "routes/pricing.tsx"),
-    route("exercises", "routes/exercises.tsx"),
-    route("exercises/:id", "routes/exercise-detail.tsx"),
     route("help", "routes/help.tsx"),
     route("about", "routes/about.tsx"),
     route("contact", "routes/contact.tsx"),
@@ -15,7 +13,7 @@ export default [
     route("refund-policy", "routes/legal.refund.tsx"),
   ]),
 
-  // App (client-side SPA)
+  // App (client-side SPA; exercise bank gated behind signed-in Pro)
   route("start", "routes/onboarding.tsx"),
   route("auth/callback", "routes/auth-callback.tsx"),
   route("practice", "routes/practice.tsx"),
@@ -24,6 +22,8 @@ export default [
     route("plan", "routes/plan.tsx"),
     route("routines", "routes/routines.tsx"),
     route("routines/:id", "routes/routine-edit.tsx"),
+    route("exercises", "routes/exercises.tsx"),
+    route("exercises/:id", "routes/exercise-detail.tsx"),
     route("vocab", "routes/vocab.tsx"),
     route("progress", "routes/progress.tsx"),
     route("account", "routes/account.tsx"),

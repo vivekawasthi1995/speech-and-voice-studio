@@ -49,7 +49,13 @@ export default function Today() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-ink-400">{greet}</p>
-          <h1 className="text-2xl font-bold">{program.inMaintenance ? "Maintenance mode" : `Week ${profile.programWeek} of 13`}</h1>
+          <h1 className="text-2xl font-bold">
+            {program.inMaintenance
+              ? "Maintenance mode"
+              : pro
+                ? `Week ${profile.programWeek} of 13`
+                : `Week ${profile.programWeek} of ${FREE_PROGRAM_WEEKS}`}
+          </h1>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-ink-800 px-3 py-1.5 text-sm">
           <IconFlame width={16} height={16} className="text-saffron-400" />
@@ -86,7 +92,7 @@ export default function Today() {
       </div>
 
       {locked ? (
-        <UpgradeCard reason={`You've finished your free week. Week ${profile.programWeek} has new, harder drills waiting.`} />
+        <UpgradeCard reason={`You've finished your ${FREE_PROGRAM_WEEKS} free weeks! Week ${profile.programWeek} has new, harder drills waiting.`} />
       ) : next ? (
         <div className="card border-saffron-500/40">
           <div className="flex items-center justify-between">

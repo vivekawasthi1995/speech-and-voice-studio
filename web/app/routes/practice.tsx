@@ -121,7 +121,7 @@ export default function Practice() {
   if (resolved.locked) {
     return (
       <div className="mx-auto max-w-lg p-4 pt-12">
-        <UpgradeCard reason="Your free week is complete. Go Pro to continue your weekly progression." />
+        <UpgradeCard reason={`Your ${FREE_PROGRAM_WEEKS} free weeks are complete. Go Pro to continue your weekly progression.`} />
         <Link to="/app" className="btn-quiet mt-4 w-full">Back to Today</Link>
       </div>
     );

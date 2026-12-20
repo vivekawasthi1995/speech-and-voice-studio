@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Route } from "./+types/routine-edit";
 import { UpgradeCard, useAccess } from "~/components/Access";
-import { IconDown, IconPlus, IconTrash, IconUp } from "~/components/icons";
+import { IconDown, IconLock, IconPlus, IconTrash, IconUp } from "~/components/icons";
 import { PHASE_LABELS } from "~/lib/catalog";
 import { EXERCISES, EXERCISE_BY_ID } from "~/lib/data";
 import { fmtDuration, fmtMinutes, uid } from "~/lib/dates";
@@ -19,7 +19,8 @@ export default function RoutineEdit() {
   const customRoutines = useStore((s) => s.customRoutines);
   const vocab = useStore((s) => s.vocab);
   const saveRoutine = useStore((s) => s.saveRoutine);
-  const { pro } = useAccess();
+  const { signedIn, pro } = useAccess();
+  const canBrowseBank = signedIn && pro;
 
   const isNew = id === "new";
   const existing = !isNew ? customRoutines.find((r) => r.id === id) : undefined;
@@ -205,11 +206,21 @@ export default function RoutineEdit() {
 
       {/* Add buttons */}
       <div className="grid grid-cols-1 gap-2">
-        <button className="btn-ghost w-full" onClick={() => setShowPicker((v) => !v)}>
-          <IconPlus width={16} height={16} /> Add exercise from bank (71 drills)
-        </button>
+        {canBrowseBank ? (
+          <button className="btn-ghost w-full" onClick={() => setShowPicker((v) => !v)}>
+            <IconPlus width={16} height={16} /> Add exercise from bank (71 drills)
+          </button>
+        ) : (
+          <div className="card flex items-center justify-between gap-3 border-saffron-500/30 bg-saffron-500/5 text-xs">
+            <div className="flex items-center gap-2 text-ink-300">
+              <IconLock width={15} height={15} className="shrink-0 text-saffron-300" />
+              <span>Browsing the 71-exercise bank requires a Pro subscription. You can still add custom timed blocks below.</span>
+            </div>
+            <Link to="/account" className="btn-primary shrink-0 px-3 py-1.5 text-xs">Go Pro</Link>
+          </div>
+        )}
 
-        {showPicker && (
+        {canBrowseBank && showPicker && (
           <div className="card space-y-2 border-saffron-500/30">
             <input
               className="input py-2 text-sm"

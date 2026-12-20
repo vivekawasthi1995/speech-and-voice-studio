@@ -72,6 +72,7 @@ export type FocusArea = "clarity" | "deep" | "pitch" | "breath" | "expression" |
 export type Language = "hindi" | "english" | "both";
 
 export type ProfessionKey =
+  | "actor"
   | "stage_actor"
   | "screen_actor"
   | "voiceover"

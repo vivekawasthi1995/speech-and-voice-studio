@@ -22,7 +22,7 @@ export default function RefundPolicy() {
 
       <section className="card space-y-2">
         <h2 className="font-bold text-ink-100">2. Refunds</h2>
-        <p>Because we offer free quick warm-ups and a free Week 1 preview before you subscribe, monthly subscription fees are generally non-refundable once the billing period has started.</p>
+        <p>Because we offer a free 5-minute warm-up and a free 2-week starter routine before you subscribe, monthly subscription fees are generally non-refundable once the billing period has started.</p>
         <p>If you experience a duplicate charge or a technical billing error, email <a href={`mailto:${SITE.supportEmail}`} className="text-saffron-300 underline">{SITE.supportEmail}</a> within 7 days with your payment ID and Google account email, and we will refund the erroneous charge within 5–7 business days via Razorpay to the original payment method.</p>
       </section>
     </main>

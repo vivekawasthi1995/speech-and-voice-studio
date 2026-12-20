@@ -1,17 +1,23 @@
 import { useMemo } from "react";
+import { FREE_MAX_BUDGET_MIN } from "./catalog";
 import { addDays, daysBetween, timeOfDayLabel, ymd } from "./dates";
 import { buildWeekPlan, COURSE_WEEKS } from "./engine";
-import { useStore } from "./store";
+import { isPro, useStore } from "./store";
 import type { SessionLog } from "./types";
 
 export function useProgram() {
   const profile = useStore((s) => s.profile);
   const sessions = useStore((s) => s.sessions);
+  const entitlement = useStore((s) => s.entitlement);
+  const pro = isPro(entitlement);
 
   return useMemo(() => {
     if (!profile) return null;
+    const effectiveProfile = pro
+      ? profile
+      : { ...profile, minutesPerDay: Math.min(profile.minutesPerDay, FREE_MAX_BUDGET_MIN) };
     const programSessions = sessions.filter((s) => s.kind === "program" && s.completed);
-    const plan = buildWeekPlan(profile, programSessions.length);
+    const plan = buildWeekPlan(effectiveProfile, programSessions.length);
     const weekEnd = addDays(profile.weekStartDate, 7);
     const doneThisWeek = programSessions.filter((s) => {
       const d = ymd(s.startedAt);
@@ -23,7 +29,7 @@ export function useProgram() {
     const todayDone = doneThisWeek.some((s) => ymd(s.startedAt) === today);
     const dayOfWeek = Math.min(7, Math.max(1, daysBetween(profile.weekStartDate, today) + 1));
     return {
-      profile,
+      profile: effectiveProfile,
       plan,
       doneRefs,
       doneThisWeek,
@@ -34,7 +40,7 @@ export function useProgram() {
       inMaintenance: profile.programWeek > COURSE_WEEKS,
       totalProgramSessions: programSessions.length,
     };
-  }, [profile, sessions]);
+  }, [profile, sessions, pro]);
 }
 
 export function computeStats(sessions: SessionLog[]) {

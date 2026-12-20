@@ -81,8 +81,12 @@ export const PROFESSIONS: {
   emoji: string;
   tags: string[]; // matches exercise.target_professions
 }[] = [
-  { key: "stage_actor", label: "Theatre / Stage actor", emoji: "🎭", tags: ["Stage Actor", "Solo Performer", "Storyteller"] },
-  { key: "screen_actor", label: "Film / TV / OTT actor", emoji: "🎬", tags: ["Screen Actor"] },
+  {
+    key: "actor",
+    label: "Actor (Stage & Screen)",
+    emoji: "🎭",
+    tags: ["Stage Actor", "Screen Actor", "Solo Performer", "Storyteller"],
+  },
   { key: "voiceover", label: "Voice-over / Dubbing artist", emoji: "🎙️", tags: ["Voiceover"] },
   {
     key: "podcaster",
@@ -106,14 +110,16 @@ export const PROFESSIONS: {
   { key: "other", label: "Content creator / Other", emoji: "✨", tags: ["Podcaster / RJ", "Conference Speaker"] },
 ];
 
-export const PROFESSION_BY_KEY = Object.fromEntries(PROFESSIONS.map((p) => [p.key, p])) as Record<
-  ProfessionKey,
-  (typeof PROFESSIONS)[number]
->;
+const ACTOR_PROF = PROFESSIONS[0];
+export const PROFESSION_BY_KEY: Record<ProfessionKey, (typeof PROFESSIONS)[number]> = {
+  ...(Object.fromEntries(PROFESSIONS.map((p) => [p.key, p])) as Record<ProfessionKey, (typeof PROFESSIONS)[number]>),
+  // Backwards compatibility for profiles saved before stage_actor & screen_actor merged
+  stage_actor: ACTOR_PROF,
+  screen_actor: ACTOR_PROF,
+};
 
 export const GOALS: { key: GoalKey; label: string; emoji: string }[] = [
-  { key: "audition", label: "Auditions & roles", emoji: "🎬" },
-  { key: "stage", label: "Stage shows & live performance", emoji: "🎭" },
+  { key: "audition", label: "Auditions, roles & live stage", emoji: "🎭" },
   { key: "talks", label: "Talks, meetings & presentations", emoji: "🎤" },
   { key: "content", label: "Podcast, YouTube & voice-over", emoji: "🎧" },
   { key: "confidence", label: "Confidence in everyday speaking", emoji: "💬" },
@@ -150,8 +156,9 @@ const W = (
   "Vocal Cooldown & Recovery": cooldown,
 });
 
-/** Profession baseline load weights (ported from routine_engine.py, extended to 8 professions). */
+/** Profession baseline load weights (ported from routine_engine.py). */
 export const PROFESSION_WEIGHTS: Record<ProfessionKey, Weights> = {
+  actor: W(0.8, 0.9, 0.9, 0.95, 0.85, 0.85, 0.8, 0.7),
   stage_actor: W(0.7, 0.9, 0.85, 0.85, 0.9, 1.0, 0.8, 0.8),
   screen_actor: W(0.85, 0.8, 0.9, 1.0, 0.7, 0.55, 0.75, 0.5),
   voiceover: W(0.85, 0.95, 1.0, 0.9, 0.8, 0.85, 0.7, 0.75),
@@ -174,5 +181,7 @@ export const PHASE_LABELS: Record<string, string> = {
 
 export const BUDGETS = [5, 10, 15, 20, 25, 30, 40, 50, 60] as const;
 
-/** Personalised program weeks available without Pro (hook). */
-export const FREE_PROGRAM_WEEKS = 1;
+/** Free personalised program limits: 5–10 min/day for the first 2 weeks. */
+export const FREE_PROGRAM_WEEKS = 2;
+export const FREE_MAX_BUDGET_MIN = 10;
+export const FREE_BUDGETS = [5, 10] as const;

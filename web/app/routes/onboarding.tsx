@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import type { Route } from "./+types/onboarding";
-import { IconPrev } from "~/components/icons";
+import { useAccess } from "~/components/Access";
+import { IconLock, IconPrev } from "~/components/icons";
 import { Logo, ProgressBar } from "~/components/ui";
-import { BUDGETS, FOCUS_AREAS, GOALS, PROFESSIONS, SAFETY_FLAGS } from "~/lib/catalog";
+import { BUDGETS, FOCUS_AREAS, FREE_MAX_BUDGET_MIN, FREE_PROGRAM_WEEKS, GOALS, PROFESSIONS, SAFETY_FLAGS } from "~/lib/catalog";
 import { track } from "~/lib/monitoring";
+import { SITE } from "~/lib/site";
 import { useStore } from "~/lib/store";
 import type { FocusArea, GoalKey, Language, ProfessionKey, SafetyFlag } from "~/lib/types";
 
@@ -13,33 +15,40 @@ export function meta({}: Route.MetaArgs) {
 }
 
 const RATING_WORDS = ["", "Struggling", "Very weak", "Weak", "Below average", "Okay", "Decent", "Good", "Strong", "Very strong", "Expert"];
+const ALL_FOCUS_KEYS = FOCUS_AREAS.map((f) => f.key);
 
 export default function Onboarding() {
   const navigate = useNavigate();
   const existing = useStore((s) => s.profile);
   const setProfile = useStore((s) => s.setProfile);
+  const { pro } = useAccess();
+
   const [step, setStep] = useState(0);
   const [profession, setProfession] = useState<ProfessionKey | null>(null);
   const [goal, setGoal] = useState<GoalKey | null>(null);
   const [focus, setFocus] = useState<FocusArea[]>([]);
   const [ratings, setRatings] = useState<Partial<Record<FocusArea, number>>>({});
   const [language, setLanguage] = useState<Language>("hindi");
-  const [minutes, setMinutes] = useState(15);
+  const [minutes, setMinutes] = useState<number>(10);
   const [days, setDays] = useState(5);
   const [flags, setFlags] = useState<SafetyFlag[]>([]);
+  const [proHint, setProHint] = useState(false);
 
   useEffect(() => {
     if (existing) {
-      setProfession(existing.profession);
-      setGoal(existing.goal);
+      const normProf: ProfessionKey =
+        existing.profession === "stage_actor" || existing.profession === "screen_actor" ? "actor" : existing.profession;
+      const normGoal: GoalKey = existing.goal === "stage" ? "audition" : existing.goal;
+      setProfession(normProf);
+      setGoal(normGoal);
       setFocus(existing.focusAreas);
       setRatings(existing.ratings);
       setLanguage(existing.language);
-      setMinutes(existing.minutesPerDay);
+      setMinutes(pro ? existing.minutesPerDay : Math.min(existing.minutesPerDay, FREE_MAX_BUDGET_MIN));
       setDays(existing.daysPerWeek);
       setFlags(existing.safetyFlags);
     }
-  }, [existing]);
+  }, [existing, pro]);
 
   const TOTAL = 6;
   const canNext = [!!profession, !!goal, focus.length > 0, focus.every((f) => ratings[f]), true, true][step];
@@ -50,23 +59,38 @@ export default function Onboarding() {
       track("onboarding_step", { step: step + 1 });
       return;
     }
+    const finalMinutes = pro ? minutes : Math.min(minutes, FREE_MAX_BUDGET_MIN);
     setProfile({
       profession: profession!,
       goal: goal!,
       focusAreas: focus,
       ratings,
       language,
-      minutesPerDay: minutes,
+      minutesPerDay: finalMinutes,
       daysPerWeek: days,
       safetyFlags: flags,
     });
-    track("onboarding_complete", { profession, goal, focus: focus.join(","), minutes, days, language });
+    track("onboarding_complete", { profession, goal, focus: focus.join(","), minutes: finalMinutes, days, language });
     navigate("/plan?new=1");
   };
 
   const toggleFocus = (f: FocusArea) => {
-    setFocus((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : cur.length >= 3 ? cur : [...cur, f]));
+    setFocus((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
     setRatings((r) => ({ ...r, [f]: r[f] ?? 4 }));
+  };
+
+  const allSelected = focus.length === ALL_FOCUS_KEYS.length;
+  const toggleAllFocus = () => {
+    if (allSelected) {
+      setFocus([]);
+    } else {
+      setFocus(ALL_FOCUS_KEYS);
+      setRatings((r) => {
+        const nextR = { ...r };
+        for (const k of ALL_FOCUS_KEYS) nextR[k] = nextR[k] ?? 4;
+        return nextR;
+      });
+    }
   };
 
   return (
@@ -111,7 +135,13 @@ export default function Onboarding() {
         )}
 
         {step === 2 && (
-          <Q title="What do you want to fix?" sub="Pick up to 3 — your top pick gets the most time.">
+          <Q title="What do you want to fix?" sub="Pick as many as you want (even all 6) — your first picks get top priority.">
+            <div className="mb-3 flex items-center justify-between text-xs">
+              <span className="text-ink-400">{focus.length} of {ALL_FOCUS_KEYS.length} selected</span>
+              <button type="button" className="font-semibold text-saffron-300 hover:underline" onClick={toggleAllFocus}>
+                {allSelected ? "Clear all" : "Select all 6"}
+              </button>
+            </div>
             <div className="grid gap-2">
               {FOCUS_AREAS.map((f) => {
                 const idx = focus.indexOf(f.key);
@@ -121,7 +151,11 @@ export default function Onboarding() {
                       <span className="font-semibold">
                         {f.label} <span className="deva text-sm font-normal text-ink-400">· {f.hindi}</span>
                       </span>
-                      {idx !== -1 && <span className="grid h-6 w-6 place-items-center rounded-full bg-saffron-500 text-xs font-bold text-ink-950">{idx + 1}</span>}
+                      {idx !== -1 && (
+                        <span className="grid h-6 w-6 place-items-center rounded-full bg-saffron-500 text-xs font-bold text-ink-950">
+                          {idx + 1}
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 text-sm text-ink-300">{f.blurb}</p>
                   </button>
@@ -132,7 +166,7 @@ export default function Onboarding() {
         )}
 
         {step === 3 && (
-          <Q title="Rate yourself honestly" sub="1 = really struggling · 10 = expert, even at fast pace. We'll re-check on day 30, 60 and 90.">
+          <Q title="Rate yourself honestly" sub="1 = really struggling · 10 = expert, even at fast pace. We'll re-check as you progress.">
             <div className="space-y-4">
               {focus.map((f) => {
                 const meta = FOCUS_AREAS.find((x) => x.key === f)!;
@@ -181,15 +215,52 @@ export default function Onboarding() {
         )}
 
         {step === 5 && (
-          <Q title="How much time can you commit?" sub="Be realistic — consistency beats long sessions. You can change this any day.">
-            <div className="text-sm font-semibold text-ink-300">Minutes per day</div>
-            <div className="mt-2 grid grid-cols-5 gap-2">
-              {BUDGETS.map((b) => (
-                <button key={b} className="option p-2 text-center font-semibold" aria-pressed={minutes === b} onClick={() => setMinutes(b)}>
-                  {b}
-                </button>
-              ))}
+          <Q
+            title="How much time can you commit?"
+            sub={
+              pro
+                ? "Be realistic — consistency beats long sessions. You can change this any day."
+                : `Free includes 5 or 10 min/day for your first ${FREE_PROGRAM_WEEKS} weeks. Upgrade to Pro for 15–60 min & the full 90-day program.`
+            }
+          >
+            <div className="flex items-center justify-between text-sm font-semibold text-ink-300">
+              <span>Minutes per day</span>
+              {!pro && <span className="text-[11px] font-normal text-saffron-300">Free: 5–10 min · Pro: 15–60 min</span>}
             </div>
+            <div className="mt-2 grid grid-cols-5 gap-2">
+              {BUDGETS.map((b) => {
+                const locked = !pro && b > FREE_MAX_BUDGET_MIN;
+                return (
+                  <button
+                    key={b}
+                    type="button"
+                    className={`option relative p-2 text-center font-semibold ${locked ? "opacity-55" : ""}`}
+                    aria-pressed={minutes === b}
+                    onClick={() => {
+                      if (locked) {
+                        setProHint(true);
+                        return;
+                      }
+                      setProHint(false);
+                      setMinutes(b);
+                    }}
+                  >
+                    <span>{b}</span>
+                    {locked && (
+                      <span className="mt-0.5 flex items-center justify-center gap-0.5 text-[9px] text-saffron-300">
+                        <IconLock width={9} height={9} /> Pro
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {proHint && !pro && (
+              <p className="mt-2 rounded-xl border border-saffron-500/30 bg-saffron-500/10 px-3 py-2 text-xs text-saffron-200">
+                15–60 minute routines and the full 90-day course are part of <b>Pro (₹{SITE.priceInr}/mo)</b>. Start with your free 5 or 10 min routine for {FREE_PROGRAM_WEEKS} weeks and upgrade anytime!
+              </p>
+            )}
+
             <div className="mt-6 text-sm font-semibold text-ink-300">Days per week</div>
             <div className="mt-2 grid grid-cols-7 gap-2">
               {[1, 2, 3, 4, 5, 6, 7].map((d) => (

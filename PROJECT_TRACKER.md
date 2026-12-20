@@ -23,19 +23,19 @@ Docs: [Research & Architecture](docs/RESEARCH_AND_ARCHITECTURE.md) · [Content s
 - ✅ Dashboard (`/progress`): streak, last-7-days bar chart, 28-day calendar, usual practice time summary, level progress bars, recent sessions
 - ✅ Custom routines builder (`/routines`, `/routines/:id`): starter templates, multiple routines, search 71 exercises + custom blocks, per-drill timers, reorder, attach vocab
 - ✅ Personal vocabulary / tongue-twister / passage bank (`/vocab`): Hindi & English, filters, starter chips, inline practice timer + mic self-recorder
-- ✅ Exercise library (`/exercises`, `/exercises/:id`): public, searchable/filterable directory + 71 individual exercise pages
+- ✅ Exercise bank (`/exercises`, `/exercises/:id`): private Pro-only searchable/filterable directory + 71 individual exercise pages (gated behind signed-in + Pro; excluded from pre-render, `sitemap.xml`, and disallowed in `robots.txt`)
 
 ## Phase 1b — Accounts, sync & payments
 - ✅ Supabase schema + RLS migration (`web/supabase/migrations/20261220000000_core_schema.sql`) applied to project `ktbypavmcgxmegqpgxmp` (+ `handle_new_user` execute revoked from anon/authenticated)
 - ✅ Google sign-in (Supabase Auth PKCE + `/auth/callback`) + guest → account data merge (`sync.ts`)
 - ✅ Cloud sync of profile, sessions, routines, vocab, checkpoints
 - ✅ Razorpay ₹79/month subscription: Edge Functions `create-subscription`, `verify-subscription`, `cancel-subscription`, `razorpay-webhook` written in `web/supabase/functions/` and deployed (`ACTIVE`) to `ktbypavmcgxmegqpgxmp`
-- ✅ Pro gating (personalized program Week 2+, unlimited custom routines, unlimited vocab bank)
+- ✅ Pro gating (15–60 min daily routines, personalized program Weeks 3–13 + Maintenance, full 71-exercise bank, unlimited custom routines, unlimited vocab bank; Free includes 5-min quick warm-up + 2-week 5–10 min starter routine)
 - ⏸ Founder: Configure Google OAuth client ID/secret in Supabase Dashboard → Authentication → Providers → Google
 - ⏸ Founder: Set Edge Function secrets in Supabase (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID`, `RAZORPAY_WEBHOOK_SECRET`), set `VITE_RAZORPAY_KEY_ID` in `web/.env`, and register webhook URL `https://ktbypavmcgxmegqpgxmp.supabase.co/functions/v1/razorpay-webhook` in Razorpay Dashboard
 
 ## Phase 1c — SEO, analytics, monitoring (separate vertical)
-- ✅ Pre-rendered 80 public URLs (`/`, `/pricing`, `/exercises`, 71× `/exercises/*`, `/help`, `/about`, `/contact`, `/privacy`, `/terms`, `/refund-policy`) + SPA fallback (`__spa-fallback.html`)
+- ✅ Pre-rendered 8 public URLs (`/`, `/pricing`, `/help`, `/about`, `/contact`, `/privacy`, `/terms`, `/refund-policy`) + SPA fallback (`__spa-fallback.html`); `/exercises` excluded from pre-render/sitemap and disallowed in `robots.txt` to prevent scraping
 - ✅ Per-page meta, canonical, OG tags, JSON-LD (`WebApplication`, `FAQPage`, `Product`, `ItemList`, `HowTo`), `sitemap.xml`, `robots.txt`, `_redirects`
 - ✅ Cloudflare Workers Static Assets config (`web/wrangler.jsonc`, `web/worker.ts`)
 - ✅ Cloudflare Web Analytics / GA4 (`VITE_CF_BEACON_TOKEN`, `VITE_GA4_ID`) + Sentry (`VITE_SENTRY_DSN`) + `web-vitals` wired (env-driven)
@@ -54,3 +54,4 @@ Docs: [Research & Architecture](docs/RESEARCH_AND_ARCHITECTURE.md) · [Content s
 - 2026-12-20 — Research + architecture written; tracker created.
 - 2026-12-20 — Complete Phase 1, 1b, 1c, checkpoints & legal/help pages implemented; Supabase schema applied & hardened; 4 Razorpay Edge Functions deployed; PWA icons/SW/manifest + Cloudflare Worker config added; `test:engine`, `typecheck`, and production build (80 pre-rendered SEO URLs + sitemap + SPA fallback) verified.
 - 2026-12-20 — Added local third-party mocks (`VITE_MOCK_THIRD_PARTY=true` for Google Sign-In & interactive Mock Razorpay checkout), 10 Vitest integration tests, and 4 Playwright E2E test suites; verified full app running end-to-end and pushed to GitHub.
+- 2026-12-21 — Merged Actor (Stage & Screen) and Auditions/roles & live stage onboarding options; removed 3-option cap on focus areas (all 6 selectable); updated Free tier to 5–10 min/day for 2 weeks (15–60 min & 90-day course Pro); gated 71-exercise bank behind signed-in Pro + anti-crawl (`noindex`, `robots.txt`, removed from prerender/sitemap); updated & verified all 11 integration tests + 4 E2E suites.
